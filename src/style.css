@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply m-0 p-0 box-border;
+  }
+}
+
+@layer utilities {
+  .wallo-gradient {
+    @apply bg-gradient-to-br from-[#0052ff] to-[#0040cc];
+  }
+  .wallo-glow-blue {
+    box-shadow: 0 2px 12px rgba(0, 82, 255, 0.3);
+  }
+  .wallo-glow-blue-hover {
+    box-shadow: 0 4px 20px rgba(0, 82, 255, 0.4);
+  }
+}
+
+@layer components {
+  .wallo-spinner {
+    @apply w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin;
+  }
+}
