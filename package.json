@@ -1,0 +1,22 @@
+{
+  "name": "wallo",
+  "displayName": "WALLO — Community Security for Base",
+  "version": "0.1.0",
+  "description": "Community-powered security layer for Base chain",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.2.2",
+    "plasmo": "^0.90.5",
+    "postcss": "^8.5.9",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.40"
+  }
+}
