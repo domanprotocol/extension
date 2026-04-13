@@ -1,7 +1,7 @@
 {
-  "name": "wallo",
+  "name": "wallo-extension",
   "displayName": "WALLO — Community Security for Base",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Community-powered security layer for Base chain",
   "scripts": {
     "dev": "plasmo dev",
@@ -9,14 +9,24 @@
     "package": "plasmo package"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.2.2",
-    "plasmo": "^0.90.5",
-    "postcss": "^8.5.9",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5",
-    "tailwindcss": "^4.2.2"
+    "clsx": "^2.1.1",
+    "ethers": "^6.16.0",
+    "plasmo": "0.90.5",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
-    "@types/chrome": "^0.1.40"
+    "@ianvs/prettier-plugin-sort-imports": "4.1.1",
+    "@tailwindcss/postcss": "^4.2.2",
+    "@types/chrome": "0.0.258",
+    "@types/node": "20.11.5",
+    "@types/react": "18.2.48",
+    "@types/react-dom": "18.2.18",
+    "autoprefixer": "^10.4.27",
+    "postcss": "^8.5.9",
+    "prettier": "3.2.4",
+    "tailwindcss": "^3.4.19",
+    "typescript": "5.3.3"
   }
 }
