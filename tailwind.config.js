@@ -13,22 +13,23 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["JetBrains Mono", "Fira Code", "monospace"],
+        sans: ["'Space Grotesk'", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["'Geist Mono'", "'SF Mono'", "Consolas", "monospace"],
       },
       colors: {
         wallo: {
-          primary: "#0052ff",
-          "primary-dark": "#0040cc",
-          danger: "#ff3b30",
-          success: "#34c759",
-          warning: "#ff9500",
-          bg: "#0a0a0f",
-          card: "#12121a",
-          hover: "#1a1a25",
-          border: "#1e1e2e",
-          muted: "#6b6b80",
-          secondary: "#9999aa",
+          primary: "#beff00",
+          "primary-dark": "#a3d900",
+          danger: "#f87171",
+          success: "#4ade80",
+          warning: "#facc15",
+          bg: "#0a0a0a",
+          card: "#141414",
+          surface: "#1a1a1a",
+          hover: "#1a1a1a",
+          border: "#222222",
+          muted: "#888888",
+          secondary: "#b1b1b1",
         },
       },
       animation: {

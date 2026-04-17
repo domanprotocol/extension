@@ -1,3 +1,3 @@
-export {}
+import "../background"
 
-console.log("🛡️ WALLO background service loaded")
+export { }

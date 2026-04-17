@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -8,17 +8,28 @@
   * {
     @apply m-0 p-0 box-border;
   }
+
+  body {
+    @apply bg-wallo-bg text-white;
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  }
 }
 
 @layer utilities {
+  .wallo-header-gradient {
+    background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  }
+
   .wallo-gradient {
-    @apply bg-gradient-to-br from-[#0052ff] to-[#0040cc];
+    @apply bg-gradient-to-br from-wallo-primary to-wallo-primary-dark;
   }
+
   .wallo-glow-blue {
-    box-shadow: 0 2px 12px rgba(0, 82, 255, 0.3);
+    box-shadow: 0 2px 14px rgba(190, 255, 0, 0.24);
   }
+
   .wallo-glow-blue-hover {
-    box-shadow: 0 4px 20px rgba(0, 82, 255, 0.4);
+    box-shadow: 0 4px 20px rgba(190, 255, 0, 0.32);
   }
 }
 

@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --wallo-primary: #0052ff;
-  --wallo-danger: #ff3b30;
-  --wallo-success: #34c759;
-  --wallo-warning: #ff9500;
+  --wallo-primary: #beff00;
+  --wallo-danger: #f87171;
+  --wallo-success: #4ade80;
+  --wallo-warning: #facc15;
+  --wallo-background: #0a0a0a;
+  --wallo-card: #141414;
+  --wallo-border: #222222;
+  --wallo-muted: #888888;
 }

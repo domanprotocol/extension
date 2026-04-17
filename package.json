@@ -3,6 +3,19 @@
   "displayName": "WALLO — Community Security for Base",
   "version": "0.0.1",
   "description": "Community-powered security layer for Base chain",
+  "manifest": {
+    "permissions": [
+      "storage",
+      "activeTab",
+      "scripting",
+      "tabs"
+    ],
+    "host_permissions": [
+      "<all_urls>",
+      "http://localhost/*",
+      "https://api.gopluslabs.io/*"
+    ]
+  },
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
@@ -23,6 +36,7 @@
     "@types/node": "20.11.5",
     "@types/react": "18.2.48",
     "@types/react-dom": "18.2.18",
+    "@types/scheduler": "^0.16.2",
     "autoprefixer": "^10.4.27",
     "postcss": "^8.5.9",
     "prettier": "3.2.4",

@@ -17,27 +17,45 @@ import {
   type SafetyLevel,
   type WalletState,
 } from "@/constants"
+import { checkAddressApi, checkDomainApi, getStatsApi } from "@/utils/api"
+import {
+  type AddressTagType,
+  getAddressTagsApi,
+  scanContractApi,
+  submitAddressTagApi,
+  voteAddressTagApi,
+} from "@/utils/api"
 
-export {}
+export { }
+
+const hasStorageApi = typeof chrome !== "undefined" && !!chrome.storage?.local
 
 // ── Wallet State ────────────────────────────────────
 let walletState: WalletState = { ...DEFAULT_WALLET_STATE }
 
 // Load persisted wallet state on startup
-chrome.storage.local.get("walletState", (result) => {
-  if (result.walletState) {
-    walletState = result.walletState
-  }
-})
+if (hasStorageApi) {
+  chrome.storage.local.get("walletState", (result) => {
+    if (result.walletState) {
+      walletState = result.walletState
+    }
+  })
+}
 
 function updateWalletState(newState: Partial<WalletState>) {
   walletState = { ...walletState, ...newState }
-  chrome.storage.local.set({ walletState })
+
+  if (hasStorageApi) {
+    chrome.storage.local.set({ walletState })
+  }
 }
 
 // ── dApp Safety Cache ───────────────────────────────
 const safetyCache = new Map<string, { level: SafetyLevel; timestamp: number }>()
 const CACHE_TTL = 10 * 60 * 1000 // 10 minutes
+
+const addressRegex = /^0x[a-fA-F0-9]{40}$/
+const ALLOWED_TAGS: AddressTagType[] = ["scammer", "suspicious", "verified", "bot", "personal"]
 
 // ── Message Handler ─────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -76,7 +94,93 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return true
     }
 
+    case MSG.DAPP_RESULT: {
+      const level = (message.level || "unknown") as SafetyLevel
+      setDappActionBadge(sender.tab?.id, level, message.hostname)
+      sendResponse({ success: true })
+      return false
+    }
+
+    case MSG.CHECK_ADDRESS: {
+      handleCheckAddress(message.address)
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.GET_ADDRESS_TAGS: {
+      handleGetAddressTags(message.address)
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.SUBMIT_ADDRESS_TAG: {
+      handleSubmitAddressTag(message.payload)
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.VOTE_ADDRESS_TAG: {
+      handleVoteAddressTag(message.payload)
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.SCAN_CONTRACT: {
+      handleScanContract(message.address)
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.OPEN_DASHBOARD: {
+      handleOpenDashboard()
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.CHECK_DOMAIN: {
+      handleCheckDomain(message.domain)
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.GET_PAGE_STATUS: {
+      handleGetPageStatus(message.url)
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.GET_STATS: {
+      handleGetStats()
+        .then(sendResponse)
+        .catch((err) => sendResponse({ success: false, error: err.message }))
+      return true
+    }
+
+    case MSG.CLEAR_CACHE: {
+      safetyCache.clear()
+      sendResponse({ success: true })
+      return false
+    }
+
     // ─── Wallet Events from Content Script ─────────
+    case MSG.INPAGE_REQUEST: {
+      if (message.action === "INIT_WALLET_EVENT_BRIDGE") {
+        handleInitWalletEventBridge(sender.tab?.id)
+          .then(() => sendResponse({ success: true }))
+          .catch((err) => sendResponse({ success: false, error: err.message }))
+        return true
+      }
+      return false
+    }
+
     case MSG.INPAGE_EVENT: {
       handleWalletEvent(message)
       return false
@@ -223,6 +327,60 @@ function handleWalletEvent(message: any) {
   }
 }
 
+async function handleInitWalletEventBridge(tabId?: number): Promise<void> {
+  if (!tabId) return
+
+  await chrome.scripting.executeScript({
+    target: { tabId },
+    world: "MAIN",
+    func: () => {
+      const marker = "__WALLO_EVENT_BRIDGE_ATTACHED__"
+      if ((window as any)[marker]) {
+        return
+      }
+
+      ; (window as any)[marker] = true
+
+      const attachListeners = () => {
+        const provider = window.ethereum as any
+        if (!provider || typeof provider.on !== "function") {
+          return false
+        }
+
+        provider.on("accountsChanged", (accounts: string[]) => {
+          window.dispatchEvent(
+            new CustomEvent("wallo-wallet-event", {
+              detail: { event: "accountsChanged", data: accounts },
+            })
+          )
+        })
+
+        provider.on("chainChanged", (chainId: string) => {
+          window.dispatchEvent(
+            new CustomEvent("wallo-wallet-event", {
+              detail: { event: "chainChanged", data: chainId },
+            })
+          )
+        })
+
+        return true
+      }
+
+      if (attachListeners()) {
+        return
+      }
+
+      let attempts = 0
+      const interval = window.setInterval(() => {
+        attempts += 1
+        if (attachListeners() || attempts > 50) {
+          window.clearInterval(interval)
+        }
+      }, 100)
+    },
+  })
+}
+
 // ── dApp Safety Check ───────────────────────────────
 async function handleCheckDapp(url: string): Promise<{ level: SafetyLevel; reason?: string }> {
   if (!url) return { level: "unknown" }
@@ -245,35 +403,12 @@ async function handleCheckDapp(url: string): Promise<{ level: SafetyLevel; reaso
     return { level: cached.level }
   }
 
-  // ── Step 1: Local blacklist check (instant, works offline) ──
-  const isLocalScam = KNOWN_SCAM_DOMAINS.some(
-    (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
-  )
-  if (isLocalScam) {
-    const result = { level: "danger" as SafetyLevel, reason: "This domain is in the known scam blacklist" }
-    safetyCache.set(hostname, { level: "danger", timestamp: Date.now() })
-    return result
-  }
-
-  // ── Step 2: Local safelist check ──
-  const isLocalSafe = KNOWN_SAFE_DOMAINS.some(
-    (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
-  )
-  if (isLocalSafe) {
-    safetyCache.set(hostname, { level: "safe", timestamp: Date.now() })
-    return { level: "safe" }
-  }
-
-  // ── Step 3: GoPlus API check (online, real-time) ──
+  // ── Step 1: GoPlus API check (online, real-time, primary) ──
   try {
     const encodedUrl = encodeURIComponent(url)
     const response = await fetch(`${GOPLUS_PHISHING_API}?url=${encodedUrl}`)
 
-    if (!response.ok) {
-      // API error — site is not verified, show warning
-      safetyCache.set(hostname, { level: "warning", timestamp: Date.now() })
-      return { level: "warning", reason: "This site is not in our verified list. Could not verify with security API." }
-    }
+    if (!response.ok) throw new Error(`GoPlus API error: ${response.status}`)
 
     const data = await response.json()
 
@@ -282,20 +417,247 @@ async function handleCheckDapp(url: string): Promise<{ level: SafetyLevel; reaso
       return { level: "danger", reason: "GoPlus Security has flagged this site as a phishing site" }
     }
 
-    // Not flagged by GoPlus, but also NOT in our verified safe list → warning
+    const isLocalSafe = KNOWN_SAFE_DOMAINS.some(
+      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+    )
+
+    if (isLocalSafe) {
+      safetyCache.set(hostname, { level: "safe", timestamp: Date.now() })
+      return { level: "safe" }
+    }
+
+    // API says not phishing, but domain is unverified by local safelist.
     safetyCache.set(hostname, { level: "warning", timestamp: Date.now() })
     return {
       level: "warning",
-      reason: "This site is not in our verified dApp list. Always verify the URL before connecting your wallet."
+      reason: "API check passed, but this site is not in WALLO verified dApp list. Stay cautious."
     }
   } catch {
-    // Network error (offline) — not in safe list = warning
+    // ── Step 2: Fallback local checks when API is unavailable ──
+    const isLocalScam = KNOWN_SCAM_DOMAINS.some(
+      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+    )
+    if (isLocalScam) {
+      safetyCache.set(hostname, { level: "danger", timestamp: Date.now() })
+      return { level: "danger", reason: "API unavailable. Domain matched local scam blacklist." }
+    }
+
+    const isLocalSafe = KNOWN_SAFE_DOMAINS.some(
+      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+    )
+    if (isLocalSafe) {
+      safetyCache.set(hostname, { level: "safe", timestamp: Date.now() })
+      return { level: "safe", reason: "API unavailable. Domain matched local verified dApp list." }
+    }
+
     safetyCache.set(hostname, { level: "warning", timestamp: Date.now() })
     return {
       level: "warning",
-      reason: "This site is not verified. Could not reach security API to check."
+      reason: "Could not reach security API. This site is unverified."
     }
   }
+}
+
+function normalizeDomain(input: string): string {
+  if (!input) return ""
+
+  try {
+    return new URL(input).hostname.replace(/^www\./, "")
+  } catch {
+    return input.replace(/^https?:\/\//, "").split("/")[0]?.replace(/^www\./, "") || ""
+  }
+}
+
+async function handleCheckAddress(address: string) {
+  const normalizedAddress = (address || "").trim()
+
+  if (!addressRegex.test(normalizedAddress)) {
+    throw new Error("Invalid Ethereum address format")
+  }
+
+  const data = await checkAddressApi(normalizedAddress)
+  return { success: true, data }
+}
+
+async function handleGetAddressTags(address: string) {
+  const normalizedAddress = (address || "").trim().toLowerCase()
+
+  if (!addressRegex.test(normalizedAddress)) {
+    throw new Error("Invalid Ethereum address format")
+  }
+
+  const data = await getAddressTagsApi(normalizedAddress)
+  return {
+    success: true,
+    source: "api",
+    data: {
+      address: normalizedAddress,
+      tags: Array.isArray(data.tags) ? data.tags : [],
+    },
+  }
+}
+
+async function handleSubmitAddressTag(payload: {
+  address?: string
+  tag?: AddressTagType
+  label?: string
+  evidence?: string
+  submittedBy?: string
+}) {
+  const normalizedAddress = (payload?.address || "").trim().toLowerCase()
+  const tag = payload?.tag
+
+  if (!addressRegex.test(normalizedAddress)) {
+    throw new Error("Invalid Ethereum address format")
+  }
+
+  if (!tag || !ALLOWED_TAGS.includes(tag)) {
+    throw new Error("Invalid tag type")
+  }
+
+  const normalizedLabel = (payload?.label || "").trim().slice(0, 80)
+  const normalizedEvidence = (payload?.evidence || "").trim().slice(0, 260)
+  const normalizedSubmitter = (payload?.submittedBy || "").trim().toLowerCase()
+
+  if (addressRegex.test(normalizedSubmitter) && normalizedSubmitter === normalizedAddress) {
+    throw new Error("Self-tagging is not allowed for community tags")
+  }
+
+  const requestPayload = {
+    address: normalizedAddress,
+    tag,
+    label: normalizedLabel || undefined,
+    evidence: normalizedEvidence || undefined,
+    submittedBy: normalizedSubmitter || undefined,
+  }
+
+  const data = await submitAddressTagApi(requestPayload)
+  return { success: true, source: "api", data }
+}
+
+async function handleVoteAddressTag(payload: {
+  address?: string
+  tagId?: string
+  tag?: AddressTagType
+  vote?: "up" | "down"
+}) {
+  const normalizedAddress = (payload?.address || "").trim().toLowerCase()
+  const tag = payload?.tag
+  const vote = payload?.vote
+
+  if (!addressRegex.test(normalizedAddress)) {
+    throw new Error("Invalid Ethereum address format")
+  }
+
+  if (!tag || !ALLOWED_TAGS.includes(tag)) {
+    throw new Error("Invalid tag type")
+  }
+
+  if (vote !== "up" && vote !== "down") {
+    throw new Error("Invalid vote type")
+  }
+
+  const data = await voteAddressTagApi({
+    address: normalizedAddress,
+    tagId: payload?.tagId,
+    tag,
+    vote,
+  })
+  return { success: true, source: "api", data }
+}
+
+async function handleScanContract(address: string) {
+  const normalizedAddress = (address || "").trim().toLowerCase()
+
+  if (!addressRegex.test(normalizedAddress)) {
+    throw new Error("Invalid contract address format")
+  }
+
+  const data = await scanContractApi(normalizedAddress)
+  return { success: true, source: "api", data }
+}
+
+async function handleOpenDashboard() {
+  const url =
+    (typeof process !== "undefined" ? process.env.PLASMO_PUBLIC_DASHBOARD_URL : undefined) ||
+    "http://localhost:3000"
+
+  await chrome.tabs.create({ url })
+  return { success: true, url }
+}
+
+async function handleCheckDomain(domainInput: string) {
+  const domain = normalizeDomain(domainInput)
+  if (!domain) {
+    throw new Error("Invalid domain")
+  }
+
+  const data = await checkDomainApi(domain)
+  return { success: true, data }
+}
+
+async function handleGetPageStatus(url: string) {
+  const domain = normalizeDomain(url)
+
+  if (!domain) {
+    return { success: false, error: "Invalid page URL" }
+  }
+
+  const dappSafety = await handleCheckDapp(`https://${domain}`)
+
+  try {
+    const domainApi = await checkDomainApi(domain)
+    return {
+      success: true,
+      source: "api",
+      domain,
+      safetyLevel: dappSafety.level,
+      reason: dappSafety.reason,
+      isScam: !!domainApi.isScam,
+      riskScore: domainApi.riskScore ?? null,
+      category: domainApi.category ?? "UNKNOWN",
+    }
+  } catch {
+    return {
+      success: true,
+      source: "local",
+      domain,
+      safetyLevel: dappSafety.level,
+      reason: dappSafety.reason,
+      isScam: dappSafety.level === "danger",
+      riskScore: null,
+      category: "UNKNOWN",
+    }
+  }
+}
+
+async function handleGetStats() {
+  const data = await getStatsApi()
+  return { success: true, data }
+}
+
+function setDappActionBadge(tabId: number | undefined, level: SafetyLevel, hostname?: string) {
+  if (!chrome.action) return
+
+  const scope = typeof tabId === "number" ? { tabId } : undefined
+
+  if (level !== "unknown") {
+    const badgeText = level === "danger" ? "RISK" : level === "warning" ? "WARN" : "ON"
+    const badgeColor = level === "danger" ? "#ef4444" : level === "warning" ? "#f59e0b" : "#22c55e"
+
+    chrome.action.setBadgeText({ text: badgeText, ...scope })
+    chrome.action.setBadgeBackgroundColor({ color: badgeColor, ...scope })
+    chrome.action.setTitle({
+      title: hostname
+        ? `WALLO ${level.toUpperCase()} on ${hostname}. Click to open popup.`
+        : `WALLO ${level.toUpperCase()} on this dApp. Click to open popup.`,
+      ...scope,
+    })
+    return
+  }
+
+  chrome.action.setBadgeText({ text: "", ...scope })
+  chrome.action.setTitle({ title: "WALLO — Community Security for Base", ...scope })
 }
 
 console.log("🛡️ WALLO background service loaded")

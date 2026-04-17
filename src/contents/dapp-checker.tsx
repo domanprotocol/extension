@@ -25,7 +25,7 @@ export const getStyle: PlasmoGetStyle = () => {
   style.textContent =
     cssText +
     `
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
 
     @keyframes wallo-slide-down {
       from { transform: translateY(-100%); opacity: 0; }
@@ -37,25 +37,29 @@ export const getStyle: PlasmoGetStyle = () => {
     }
 
     .wallo-banner-danger {
-      background: linear-gradient(to right, #dc2626f2, #b91c1cf2);
-      border-bottom: 2px solid #f8717166;
+      background: linear-gradient(to right, rgba(239, 68, 68, 0.16), rgba(239, 68, 68, 0.08));
+      border-bottom: 1px solid rgba(239, 68, 68, 0.35);
     }
 
     .wallo-banner-warning {
-      background: linear-gradient(to right, #f59e0bf2, #d97706f2);
-      border-bottom: 2px solid #fcd34d66;
+      background: linear-gradient(to right, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.08));
+      border-bottom: 1px solid rgba(234, 179, 8, 0.35);
     }
 
     .wallo-badge {
-      background: rgba(255, 255, 255, 0.2);
+      background: #141414;
+      border: 1px solid #222222;
+      color: #beff00;
+      font-family: "Geist Mono", Consolas, monospace;
     }
 
     .wallo-close-btn {
-      background: rgba(255, 255, 255, 0.2);
+      background: #141414;
+      border: 1px solid #222222;
     }
 
     .wallo-close-btn:hover {
-      background: rgba(255, 255, 255, 0.35);
+      background: #1a1a1a;
     }
   `
   return style
@@ -66,12 +70,42 @@ function DappChecker() {
   const [reason, setReason] = useState<string>("")
   const [dismissed, setDismissed] = useState(false)
   const [isDApp, setIsDApp] = useState(false)
+  const [showWarnings, setShowWarnings] = useState(true)
+  const [protectionEnabled, setProtectionEnabled] = useState(true)
 
   useEffect(() => {
+    chrome.storage.local.get(["walloShowWarnings", "walloProtectionEnabled"], (result) => {
+      if (typeof result.walloShowWarnings === "boolean") {
+        setShowWarnings(result.walloShowWarnings)
+      }
+      if (typeof result.walloProtectionEnabled === "boolean") {
+        setProtectionEnabled(result.walloProtectionEnabled)
+      }
+    })
+
+    const onStorageChanged = (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      area: string
+    ) => {
+      if (area !== "local") return
+      if (changes.walloShowWarnings) {
+        setShowWarnings(!!changes.walloShowWarnings.newValue)
+      }
+      if (changes.walloProtectionEnabled) {
+        setProtectionEnabled(!!changes.walloProtectionEnabled.newValue)
+      }
+    }
+
+    chrome.storage.onChanged.addListener(onStorageChanged)
+
     const detected = detectDApp()
     setIsDApp(detected)
     if (detected) {
       checkCurrentSite()
+    }
+
+    return () => {
+      chrome.storage.onChanged.removeListener(onStorageChanged)
     }
   }, [])
 
@@ -100,6 +134,8 @@ function DappChecker() {
 
   if (
     !isDApp ||
+    !showWarnings ||
+    !protectionEnabled ||
     !safetyLevel ||
     safetyLevel === "safe" ||
     safetyLevel === "unknown" ||
@@ -113,26 +149,34 @@ function DappChecker() {
   return (
     <div
       className={cn(
-        "fixed top-0 left-0 right-0 z-[2147483647]",
-        "flex items-center justify-center gap-3",
-        "px-5 py-3 font-sans text-sm font-semibold text-white",
-        "shadow-[0_4px_24px_rgba(0,0,0,0.3)]",
+        "fixed top-4 right-4 z-[2147483647]",
+        "w-[340px] max-w-[calc(100vw-24px)]",
+        "flex items-start gap-3",
+        "px-4 py-3 font-sans text-[#ededed]",
+        "rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur-md",
         "wallo-animate-slide-down transition-all duration-300",
-        isDanger ? "wallo-banner-danger" : "wallo-banner-warning"
+        isDanger
+          ? "wallo-banner-danger border-red-400/40"
+          : "wallo-banner-warning border-amber-300/40"
       )}>
-      <span className="text-xl flex-shrink-0">
+      <span className="text-xl flex-shrink-0 mt-0.5">
         {isDanger ? "🚨" : "⚠️"}
       </span>
 
-      <span className="wallo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider flex-shrink-0">
-        🛡️ WALLO
-      </span>
+      <div className="flex-1 leading-snug min-w-0">
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="wallo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider flex-shrink-0">
+            🛡️ WALLO
+          </span>
+          <span className={`text-[10px] font-bold uppercase tracking-wide ${isDanger ? "text-wallo-danger" : "text-wallo-warning"}`}>
+            {isDanger ? "Danger" : "Warning"}
+          </span>
+        </div>
 
-      <div className="flex-1 leading-snug">
-        <div className="font-bold text-sm mb-0.5">
+        <div className="font-bold text-sm mb-0.5 text-white">
           {isDanger ? "Phishing / Scam Site Detected!" : "Proceed with Caution"}
         </div>
-        <div className="font-normal text-xs opacity-90">
+        <div className="font-normal text-xs text-[#b1b1b1]">
           {isDanger
             ? reason || "This site has been flagged as a phishing or scam site. Do NOT connect your wallet or sign any transactions."
             : reason || "This site has limited verification. Be careful before connecting your wallet."}
