@@ -128,7 +128,7 @@ function DappChecker() {
         setReason(response.reason || "")
       }
     } catch (err) {
-      console.warn("WALLO: Failed to check dApp safety", err)
+      console.warn("DOMAN: Failed to check dApp safety", err)
     }
   }
 
@@ -166,7 +166,7 @@ function DappChecker() {
       <div className="flex-1 leading-snug min-w-0">
         <div className="flex items-center gap-2 mb-1.5">
           <span className="wallo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider flex-shrink-0">
-            🛡️ WALLO
+            🛡️ DOMAN
           </span>
           <span className={`text-[10px] font-bold uppercase tracking-wide ${isDanger ? "text-wallo-danger" : "text-wallo-warning"}`}>
             {isDanger ? "Danger" : "Warning"}

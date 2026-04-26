@@ -1,6 +1,6 @@
 {
   "name": "wallo-extension",
-  "displayName": "WALLO — Community Security for Base",
+  "displayName": "DOMAN — Community Security for Base",
   "version": "0.0.1",
   "description": "Community-powered security layer for Base chain",
   "manifest": {

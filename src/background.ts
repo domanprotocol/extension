@@ -1,5 +1,5 @@
 /**
- * WALLO Background Service Worker
+ * DOMAN Background Service Worker
  *
  * Central message hub that handles:
  * - Wallet operations via chrome.scripting.executeScript (MAIN world)
@@ -17,7 +17,7 @@ import {
   type SafetyLevel,
   type WalletState,
 } from "@/constants"
-import { checkAddressApi, checkDomainApi, getStatsApi } from "@/utils/api"
+import { checkAddressApi, checkDomainApi, getStatsApi, scanInputApi } from "@/utils/api"
 import {
   type AddressTagType,
   getAddressTagsApi,
@@ -430,7 +430,7 @@ async function handleCheckDapp(url: string): Promise<{ level: SafetyLevel; reaso
     safetyCache.set(hostname, { level: "warning", timestamp: Date.now() })
     return {
       level: "warning",
-      reason: "API check passed, but this site is not in WALLO verified dApp list. Stay cautious."
+      reason: "API check passed, but this site is not in DOMAN verified dApp list. Stay cautious."
     }
   } catch {
     // ── Step 2: Fallback local checks when API is unavailable ──
@@ -468,15 +468,52 @@ function normalizeDomain(input: string): string {
   }
 }
 
-async function handleCheckAddress(address: string) {
-  const normalizedAddress = (address || "").trim()
+function deriveRiskLevel(riskScore?: number): "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" {
+  const normalizedScore = Number(riskScore ?? 0)
 
-  if (!addressRegex.test(normalizedAddress)) {
-    throw new Error("Invalid Ethereum address format")
+  if (normalizedScore >= 80) return "CRITICAL"
+  if (normalizedScore >= 60) return "HIGH"
+  if (normalizedScore >= 40) return "MEDIUM"
+  return "LOW"
+}
+
+async function handleCheckAddress(input: string) {
+  const normalizedInput = (input || "").trim()
+
+  if (!normalizedInput) {
+    throw new Error("Address, ENS, or domain is required")
   }
 
-  const data = await checkAddressApi(normalizedAddress)
-  return { success: true, data }
+  const scanData = await scanInputApi(normalizedInput)
+  const lookupAddress = (scanData.resolvedAddress || scanData.address || "").trim().toLowerCase()
+  const shouldLookupDetails = scanData.inputType !== "domain" && addressRegex.test(lookupAddress)
+
+  let addressDetails: Awaited<ReturnType<typeof checkAddressApi>> | null = null
+  if (shouldLookupDetails) {
+    try {
+      addressDetails = await checkAddressApi(lookupAddress)
+    } catch {
+      addressDetails = null
+    }
+  }
+
+  return {
+    success: true,
+    data: {
+      input: normalizedInput,
+      inputType: scanData.inputType,
+      address: lookupAddress || scanData.address || normalizedInput,
+      resolvedAddress: scanData.resolvedAddress,
+      name: addressDetails?.name || null,
+      status: addressDetails?.status || "UNKNOWN",
+      riskScore: Number(scanData.riskScore ?? addressDetails?.riskScore ?? 0),
+      riskLevel: scanData.riskLevel || deriveRiskLevel(scanData.riskScore),
+      category: addressDetails?.category || "UNKNOWN",
+      reportCount: Number(scanData.reportCount ?? addressDetails?.reportCount ?? 0),
+      tags: Array.isArray(addressDetails?.tags) ? addressDetails.tags : [],
+      isVerified: !!scanData.isVerified,
+    },
+  }
 }
 
 async function handleGetAddressTags(address: string) {
@@ -649,15 +686,15 @@ function setDappActionBadge(tabId: number | undefined, level: SafetyLevel, hostn
     chrome.action.setBadgeBackgroundColor({ color: badgeColor, ...scope })
     chrome.action.setTitle({
       title: hostname
-        ? `WALLO ${level.toUpperCase()} on ${hostname}. Click to open popup.`
-        : `WALLO ${level.toUpperCase()} on this dApp. Click to open popup.`,
+        ? `DOMAN ${level.toUpperCase()} on ${hostname}. Click to open popup.`
+        : `DOMAN ${level.toUpperCase()} on this dApp. Click to open popup.`,
       ...scope,
     })
     return
   }
 
   chrome.action.setBadgeText({ text: "", ...scope })
-  chrome.action.setTitle({ title: "WALLO — Community Security for Base", ...scope })
+  chrome.action.setTitle({ title: "DOMAN — Community Security for Base", ...scope })
 }
 
-console.log("🛡️ WALLO background service loaded")
+console.log("🛡️ DOMAN background service loaded")

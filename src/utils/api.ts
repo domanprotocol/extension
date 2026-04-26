@@ -16,7 +16,17 @@ export interface AddressCheckData {
   status?: "LEGIT" | "SCAM" | "SUSPICIOUS" | "UNKNOWN"
   riskScore?: number
   category?: string
-  tags?: string[]
+  tags?: AddressTagData[]
+  reportCount?: number
+}
+
+export interface ScanInputData {
+  address: string
+  inputType?: "address" | "ens" | "domain"
+  resolvedAddress?: string
+  riskScore: number
+  riskLevel: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
+  isVerified?: boolean
   reportCount?: number
 }
 
@@ -94,7 +104,7 @@ async function requestApi<T>(path: string, init?: RequestInit): Promise<T> {
     const json = (await response.json()) as ApiEnvelope<T>
 
     if (!json?.success) {
-      throw new Error(json?.error?.message || "Wallo API returned an error")
+      throw new Error(json?.error?.message || "DOMAN API returned an error")
     }
 
     return json.data
@@ -106,6 +116,15 @@ async function requestApi<T>(path: string, init?: RequestInit): Promise<T> {
 export async function checkAddressApi(address: string): Promise<AddressCheckData> {
   const encoded = encodeURIComponent(address)
   return requestApi<AddressCheckData>(`/api/v1/address/${encoded}`)
+}
+
+export async function scanInputApi(input: string, checker?: string): Promise<ScanInputData> {
+  const encodedInput = encodeURIComponent(input.trim())
+  const endpoint = checker
+    ? `/api/v1/scan/${encodedInput}?checker=${encodeURIComponent(checker)}`
+    : `/api/v1/scan/${encodedInput}`
+
+  return requestApi<ScanInputData>(endpoint)
 }
 
 export async function checkDomainApi(domain: string): Promise<DomainCheckData> {

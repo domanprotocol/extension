@@ -46,7 +46,7 @@ function IndexOptions() {
     <div className="min-h-screen bg-wallo-bg text-[#ededed] font-sans">
       <div className="max-w-3xl mx-auto px-6 py-10">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold tracking-tight">WALLO Settings</h1>
+          <h1 className="text-3xl font-bold tracking-tight">DOMAN Settings</h1>
           <p className="text-sm text-wallo-muted mt-1">Security preferences for popup and automatic dApp protection.</p>
         </div>
 
@@ -83,7 +83,7 @@ function IndexOptions() {
 
           <div className="flex items-center justify-between gap-6">
             <div>
-              <h2 className="text-base font-semibold">WALLO Active Tag</h2>
+              <h2 className="text-base font-semibold">DOMAN Active Tag</h2>
               <p className="text-xs text-wallo-muted mt-1">Show compact status chip on dApp pages after API check finishes.</p>
             </div>
             <button

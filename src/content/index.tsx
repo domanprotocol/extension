@@ -5,7 +5,7 @@ export const config: PlasmoCSConfig = {
   run_at: "document_idle"
 }
 
-function WALLOContentScript() {
+function DOMANContentScript() {
   return (
     <div style={{
       position: "fixed",
@@ -21,9 +21,9 @@ function WALLOContentScript() {
       fontFamily: "system-ui, sans-serif",
       boxShadow: "0 4px 12px rgba(0,0,0,0.3)"
     }}>
-      🛡️ WALLO Active
+      🛡️ DOMAN Active
     </div>
   )
 }
 
-export default WALLOContentScript
+export default DOMANContentScript

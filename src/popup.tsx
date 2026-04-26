@@ -1,5 +1,5 @@
 /**
- * WALLO Popup — Main Extension UI
+ * DOMAN Popup — Main Extension UI
  *
  * Communicates with background service worker via chrome.runtime.sendMessage.
  * Wallet state is persisted in chrome.storage.local.
@@ -16,10 +16,17 @@ type PageSafety = "safe" | "warning" | "danger" | "unknown"
 type MenuPanel = "address-check" | "address-tagging"
 
 interface AddressResult {
+  input?: string
+  inputType?: "address" | "ens" | "domain"
   address?: string
+  resolvedAddress?: string
+  name?: string | null
   status?: "LEGIT" | "SCAM" | "SUSPICIOUS" | "UNKNOWN"
   riskScore?: number
+  riskLevel?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
   category?: string
+  reportCount?: number
+  isVerified?: boolean
   tags?: Array<string | { tag?: string }>
 }
 
@@ -96,7 +103,7 @@ function Popup() {
   // Load persisted wallet state on mount
   useEffect(() => {
     if (!hasStorageApi) {
-      setContextError("WALLO extension API is not available. Open this UI from the browser extension popup.")
+      setContextError("DOMAN extension API is not available. Open this UI from the browser extension popup.")
       return
     }
 
@@ -277,8 +284,8 @@ function Popup() {
     setAddressResult(null)
     setAddressTags([])
 
-    if (!/^0x[a-fA-F0-9]{40}$/.test(value)) {
-      setAddressError("Use a valid Ethereum address (0x + 40 hex chars)")
+    if (!value) {
+      setAddressError("Enter address, ENS, or domain first")
       return
     }
 
@@ -294,8 +301,13 @@ function Popup() {
         return
       }
 
-      setAddressResult(response.data || null)
-      await loadAddressTags(value)
+      const resultData = response.data || null
+      setAddressResult(resultData)
+
+      const tagCandidate = (resultData?.resolvedAddress || resultData?.address || "").trim().toLowerCase()
+      if (/^0x[a-fA-F0-9]{40}$/.test(tagCandidate)) {
+        await loadAddressTags(tagCandidate)
+      }
     } catch (err: any) {
       setAddressError(err.message || "Address check failed")
     } finally {
@@ -485,6 +497,15 @@ function Popup() {
       .filter(Boolean)
     : addressTags.map((tag) => tag.tag).filter(Boolean)
 
+  const trustScore = Math.max(0, 100 - Number(addressResult?.riskScore ?? 0))
+  const trustLabel = trustScore >= 70 ? "Safe" : trustScore >= 40 ? "Caution" : "Danger"
+  const trustVariantClass =
+    trustScore >= 70
+      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+      : trustScore >= 40
+        ? "bg-amber-500/15 text-amber-200 border border-amber-500/35"
+        : "bg-red-500/15 text-red-300 border border-red-500/35"
+
   return (
     <div className="w-[360px] min-h-[540px] bg-wallo-bg text-white font-sans flex flex-col overflow-hidden">
       {/* ── Header ──────────────────────────────── */}
@@ -495,7 +516,7 @@ function Popup() {
         <div className="flex items-center gap-2.5 z-10">
           <span className="text-2xl drop-shadow-md">🛡️</span>
           <div>
-            <h1 className="text-xl font-extrabold tracking-wider leading-none">WALLO</h1>
+            <h1 className="text-xl font-extrabold tracking-wider leading-none">DOMAN</h1>
             <p className="text-[11px] opacity-70 font-medium mt-0.5">Security Layer for Base</p>
           </div>
         </div>
@@ -530,7 +551,7 @@ function Popup() {
             </span>
           </div>
           <p className="text-[11px] text-wallo-secondary mt-2 leading-relaxed">
-            {pageReason || "WALLO monitors active dApps, wallet actions, and known phishing indicators."}
+            {pageReason || "DOMAN monitors active dApps, wallet actions, and known phishing indicators."}
           </p>
         </div>
 
@@ -654,14 +675,14 @@ function Popup() {
                 type="text"
                 value={checkAddressInput}
                 onChange={(e) => setCheckAddressInput(e.target.value)}
-                placeholder="Address to inspect (0x...)"
+                placeholder="Address, ENS, or domain"
                 className="flex-1 bg-wallo-surface border border-wallo-border rounded-lg px-3 py-2.5
                          text-[12px] font-mono text-white outline-none focus:border-wallo-primary"
               />
               <button
                 onClick={() => checkAddress()}
                 disabled={checkingAddress}
-                className="px-3 py-2.5 rounded-lg text-[12px] font-bold text-black wallo-gradient
+                className="px-3 py-2.5 rounded-lg text-[12px] font-bold text-white wallo-gradient
                          transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed">
                 {checkingAddress ? "..." : "Check"}
               </button>
@@ -693,6 +714,12 @@ function Popup() {
             {addressResult && (
               <div className="mt-2.5 rounded-lg border border-wallo-border bg-black/20 p-2.5">
                 <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-wallo-muted">Trust Score</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${trustVariantClass}`}>
+                    {trustScore}/100 · {trustLabel}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
                   <span className="text-wallo-muted">Status</span>
                   <span className="font-semibold">{addressResult.status || "UNKNOWN"}</span>
                 </div>
@@ -701,9 +728,21 @@ function Popup() {
                   <span className="font-semibold">{addressResult.riskScore ?? "-"}/100</span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] mt-1">
+                  <span className="text-wallo-muted">Risk Level</span>
+                  <span className="font-semibold">{addressResult.riskLevel || "UNKNOWN"}</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] mt-1">
                   <span className="text-wallo-muted">Category</span>
                   <span className="font-semibold">{addressResult.category || "UNKNOWN"}</span>
                 </div>
+                <div className="flex items-center justify-between text-[11px] mt-1">
+                  <span className="text-wallo-muted">Reports</span>
+                  <span className="font-semibold">{addressResult.reportCount ?? 0}</span>
+                </div>
+
+                <p className="text-[10px] text-wallo-muted mt-2 break-all font-mono">
+                  {addressResult.address || addressResult.input || "-"}
+                </p>
 
                 <div className="mt-2 border-t border-wallo-border/70 pt-2">
                   <div className="flex items-center justify-between text-[11px]">
@@ -953,7 +992,7 @@ function Popup() {
 
                   <button
                     onClick={openDashboard}
-                    className="w-full py-2.5 rounded-lg text-[11px] font-bold text-black wallo-gradient">
+                    className="w-full py-2.5 rounded-lg text-[11px] font-bold text-white wallo-gradient">
                     Open Dashboard for Full Contract Report
                   </button>
                 </>
