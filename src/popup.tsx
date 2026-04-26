@@ -8,6 +8,8 @@
 import { useEffect, useState } from "react"
 
 import { BASE_CHAIN_ID, MSG, type WalletState, DEFAULT_WALLET_STATE } from "./constants"
+import logo from "./assets/logo.png"
+import icon from "./assets/icon.png"
 
 import "./style.css"
 
@@ -112,8 +114,8 @@ function Popup() {
         setWallet(result.walletState)
       }
 
-      if (typeof result.walloProtectionEnabled === "boolean") {
-        setProtectionEnabled(result.walloProtectionEnabled)
+      if (typeof result.domanProtectionEnabled === "boolean") {
+        setProtectionEnabled(result.domanProtectionEnabled)
       }
     })
 
@@ -126,8 +128,8 @@ function Popup() {
         setWallet(changes.walletState.newValue || DEFAULT_WALLET_STATE)
       }
 
-      if (area === "local" && changes.walloProtectionEnabled) {
-        setProtectionEnabled(!!changes.walloProtectionEnabled.newValue)
+      if (area === "local" && changes.domanProtectionEnabled) {
+        setProtectionEnabled(!!changes.domanProtectionEnabled.newValue)
       }
     }
 
@@ -422,7 +424,7 @@ function Popup() {
     }
 
     const nextValue = !protectionEnabled
-    await chrome.storage.local.set({ walloProtectionEnabled: nextValue })
+    await chrome.storage.local.set({ domanProtectionEnabled: nextValue })
     setProtectionEnabled(nextValue)
     setMenuFeedback(nextValue ? "Transaction Protection enabled" : "Transaction Protection paused")
   }
@@ -507,18 +509,14 @@ function Popup() {
         : "bg-red-500/15 text-red-300 border border-red-500/35"
 
   return (
-    <div className="w-[360px] min-h-[540px] bg-wallo-bg text-white font-sans flex flex-col overflow-hidden">
+    <div className="w-[360px] min-h-[540px] bg-doman-bg text-white font-sans flex flex-col overflow-hidden">
       {/* ── Header ──────────────────────────────── */}
-      <div className="wallo-header-gradient px-5 py-4 flex items-center justify-between relative overflow-hidden border-b border-wallo-border">
+      <div className="doman-header-gradient px-5 py-4 flex items-center justify-between relative overflow-hidden border-b border-doman-border">
         {/* Decorative circle */}
         <div className="absolute -top-1/2 -right-[20%] w-[120px] h-[120px] bg-white/[0.06] rounded-full" />
 
         <div className="flex items-center gap-2.5 z-10">
-          <span className="text-2xl drop-shadow-md">🛡️</span>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-wider leading-none">DOMAN</h1>
-            <p className="text-[11px] opacity-70 font-medium mt-0.5">Security Layer for Base</p>
-          </div>
+          <img src={logo} alt="DOMAN" className="drop-shadow-md w-24" />
         </div>
         <span className="text-[10px] bg-white/15 px-2 py-0.5 rounded-full font-semibold z-10 backdrop-blur-sm">
           v0.1
@@ -528,39 +526,39 @@ function Popup() {
       <div className="p-4 flex-1 flex flex-col gap-3">
         {contextError && (
           <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-3.5 py-3">
-            <p className="text-[11px] text-wallo-danger leading-relaxed">{contextError}</p>
+            <p className="text-[11px] text-doman-danger leading-relaxed">{contextError}</p>
           </div>
         )}
 
         {/* ── Current Page Status ───────────────── */}
-        <div className="bg-wallo-card border border-wallo-border rounded-xl p-3.5">
+        <div className="bg-doman-card border border-doman-border rounded-xl p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-wallo-muted uppercase tracking-wide font-semibold">
+            <span className="text-[11px] text-doman-muted uppercase tracking-wide font-semibold">
               Current Page
             </span>
             <span
               className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold ${pageSafety === "danger"
-                ? "bg-red-500/15 text-wallo-danger border border-red-500/35"
+                ? "bg-red-500/15 text-doman-danger border border-red-500/35"
                 : pageSafety === "warning"
-                  ? "bg-amber-500/15 text-wallo-warning border border-amber-500/35"
+                  ? "bg-amber-500/15 text-doman-warning border border-amber-500/35"
                   : pageSafety === "safe"
-                    ? "bg-emerald-500/15 text-wallo-success border border-emerald-500/35"
+                    ? "bg-emerald-500/15 text-doman-success border border-emerald-500/35"
                     : "bg-zinc-500/15 text-zinc-300 border border-zinc-500/35"
                 }`}>
               {pageLabel}
             </span>
           </div>
-          <p className="text-[11px] text-wallo-secondary mt-2 leading-relaxed">
+          <p className="text-[11px] text-doman-secondary mt-2 leading-relaxed">
             {pageReason || "DOMAN monitors active dApps, wallet actions, and known phishing indicators."}
           </p>
         </div>
 
         {/* ── Protection Status (Always Visible) ── */}
-        <div className="bg-wallo-card border border-wallo-border rounded-xl px-4 py-3 flex items-center gap-3">
-          <span className="text-lg">🛡️</span>
+        <div className="bg-doman-card border border-doman-border rounded-xl px-4 py-3 flex items-center gap-3">
+          <img src={icon} alt="" className="w-5 h-5" />
           <div className="flex-1 flex flex-col">
-            <span className="text-[11px] text-wallo-muted font-medium">Protection</span>
-            <span className={`text-[13px] font-bold ${protectionEnabled ? "text-wallo-success" : "text-wallo-warning"}`}>
+            <span className="text-[11px] text-doman-muted font-medium">Protection</span>
+            <span className={`text-[13px] font-bold ${protectionEnabled ? "text-doman-success" : "text-doman-warning"}`}>
               {protectionEnabled ? "Active" : "Paused"} • {stats.checkCount} checks
             </span>
           </div>
@@ -590,22 +588,18 @@ function Popup() {
 
         {/* ── Wallet Section ────────────────────── */}
         {!wallet.connected ? (
-          <div className="bg-wallo-card border border-wallo-border rounded-xl p-6 text-center flex flex-col items-center gap-3">
-            <span className="text-[32px] mb-1">🔗</span>
-            <p className="text-[13px] text-wallo-secondary leading-relaxed">
-              Connect your wallet to enable transaction protection
-            </p>
+          <div className="bg-doman-card border border-doman-border rounded-xl p-6 text-center flex flex-col items-center gap-3">
             <button
               onClick={connectWallet}
               disabled={status === "connecting"}
               id="connect-wallet-btn"
-              className="w-full py-3 px-4 wallo-gradient text-white rounded-lg text-sm font-semibold
+              className="w-full py-3 px-4 doman-gradient text-white rounded-lg text-sm font-semibold
                          flex items-center justify-center gap-2 transition-all duration-200
-                         wallo-glow-blue hover:wallo-glow-blue-hover hover:-translate-y-0.5
+                         doman-glow-blue hover:doman-glow-blue-hover hover:-translate-y-0.5
                          active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
               {status === "connecting" ? (
                 <>
-                  <span className="wallo-spinner" />
+                  <span className="doman-spinner" />
                   Connecting...
                 </>
               ) : (
@@ -613,23 +607,26 @@ function Popup() {
               )}
             </button>
             {status === "error" && (
-              <p className="text-xs text-wallo-danger bg-red-500/10 px-3 py-2 rounded-lg w-full text-center">
+              <p className="text-xs text-doman-danger bg-red-500/10 px-3 py-2 rounded-lg w-full text-center">
                 {errorMsg}
               </p>
             )}
+            <p className="text-[10px] text-doman-secondary leading-relaxed">
+              Connect your wallet to enable transaction protection
+            </p>
           </div>
         ) : (
-          <div className="bg-wallo-card border border-wallo-border rounded-xl p-4">
+          <div className="bg-doman-card border border-doman-border rounded-xl p-4">
             {/* Header row */}
             <div className="flex justify-between items-center mb-2.5">
-              <div className="text-xs text-wallo-muted flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-wallo-success shadow-[0_0_8px_rgba(52,199,89,0.5)] animate-pulse-glow inline-block" />
+              <div className="text-xs text-doman-muted flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-doman-success shadow-[0_0_8px_rgba(52,199,89,0.5)] animate-pulse-glow inline-block" />
                 Connected
               </div>
               <span
                 className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${isOnBase
-                  ? "bg-blue-500/10 text-wallo-primary"
-                  : "bg-orange-500/10 text-wallo-warning"
+                  ? "bg-blue-500/10 text-doman-primary"
+                  : "bg-orange-500/10 text-doman-warning"
                   }`}>
                 {isOnBase ? "🔵 Base" : "⚠️ Wrong Network"}
               </span>
@@ -645,7 +642,7 @@ function Popup() {
               <button
                 onClick={switchToBase}
                 id="switch-network-btn"
-                className="w-full py-2 px-4 bg-gradient-to-br from-wallo-warning to-amber-600 text-black
+                className="w-full py-2 px-4 bg-gradient-to-br from-doman-warning to-amber-600 text-black
                            rounded-lg text-xs font-bold mb-2 transition-all duration-200
                            hover:shadow-[0_4px_16px_rgba(255,149,0,0.3)] active:scale-[0.98]">
                 Switch to Base Network
@@ -656,9 +653,9 @@ function Popup() {
             <button
               onClick={disconnect}
               id="disconnect-btn"
-              className="w-full py-2 px-4 bg-transparent text-wallo-danger border border-red-500/30
+              className="w-full py-2 px-4 bg-transparent text-doman-danger border border-red-500/30
                          rounded-lg text-xs font-semibold transition-all duration-200
-                         hover:bg-red-500/10 hover:border-wallo-danger active:scale-[0.98]">
+                         hover:bg-red-500/10 hover:border-doman-danger active:scale-[0.98]">
               Disconnect
             </button>
           </div>
@@ -666,8 +663,8 @@ function Popup() {
 
         {/* ── Active Panel: Address Check ────────── */}
         {activePanel === "address-check" && (
-          <div className="bg-wallo-card border border-wallo-border rounded-xl p-3.5">
-            <span className="text-[11px] text-wallo-muted uppercase tracking-wide font-semibold">
+          <div className="bg-doman-card border border-doman-border rounded-xl p-3.5">
+            <span className="text-[11px] text-doman-muted uppercase tracking-wide font-semibold">
               Address Check
             </span>
             <div className="mt-2.5 flex gap-2">
@@ -676,13 +673,13 @@ function Popup() {
                 value={checkAddressInput}
                 onChange={(e) => setCheckAddressInput(e.target.value)}
                 placeholder="Address, ENS, or domain"
-                className="flex-1 bg-wallo-surface border border-wallo-border rounded-lg px-3 py-2.5
-                         text-[12px] font-mono text-white outline-none focus:border-wallo-primary"
+                className="flex-1 bg-doman-surface border border-doman-border rounded-lg px-3 py-2.5
+                         text-[12px] font-mono text-white outline-none focus:border-doman-primary"
               />
               <button
                 onClick={() => checkAddress()}
                 disabled={checkingAddress}
-                className="px-3 py-2.5 rounded-lg text-[12px] font-bold text-white wallo-gradient
+                className="px-3 py-2.5 rounded-lg text-[12px] font-bold text-white doman-gradient
                          transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed">
                 {checkingAddress ? "..." : "Check"}
               </button>
@@ -699,54 +696,54 @@ function Popup() {
                   }
                 }}
                 disabled={!wallet.address || checkingAddress}
-                className="px-2.5 py-1.5 rounded-lg text-[10px] border border-wallo-border text-wallo-secondary hover:text-white hover:border-zinc-400/50 disabled:opacity-50 disabled:cursor-not-allowed">
+                className="px-2.5 py-1.5 rounded-lg text-[10px] border border-doman-border text-doman-secondary hover:text-white hover:border-zinc-400/50 disabled:opacity-50 disabled:cursor-not-allowed">
                 Use My Wallet Address
               </button>
               {!wallet.address && (
-                <span className="text-[10px] text-wallo-muted self-center">Connect wallet to auto-fill your address</span>
+                <span className="text-[10px] text-doman-muted self-center">Connect wallet to auto-fill your address</span>
               )}
             </div>
 
             {addressError && (
-              <p className="text-[11px] text-wallo-danger mt-2">{addressError}</p>
+              <p className="text-[11px] text-doman-danger mt-2">{addressError}</p>
             )}
 
             {addressResult && (
-              <div className="mt-2.5 rounded-lg border border-wallo-border bg-black/20 p-2.5">
+              <div className="mt-2.5 rounded-lg border border-doman-border bg-black/20 p-2.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-wallo-muted">Trust Score</span>
+                  <span className="text-doman-muted">Trust Score</span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${trustVariantClass}`}>
                     {trustScore}/100 · {trustLabel}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-wallo-muted">Status</span>
+                  <span className="text-doman-muted">Status</span>
                   <span className="font-semibold">{addressResult.status || "UNKNOWN"}</span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] mt-1">
-                  <span className="text-wallo-muted">Risk Score</span>
+                  <span className="text-doman-muted">Risk Score</span>
                   <span className="font-semibold">{addressResult.riskScore ?? "-"}/100</span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] mt-1">
-                  <span className="text-wallo-muted">Risk Level</span>
+                  <span className="text-doman-muted">Risk Level</span>
                   <span className="font-semibold">{addressResult.riskLevel || "UNKNOWN"}</span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] mt-1">
-                  <span className="text-wallo-muted">Category</span>
+                  <span className="text-doman-muted">Category</span>
                   <span className="font-semibold">{addressResult.category || "UNKNOWN"}</span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] mt-1">
-                  <span className="text-wallo-muted">Reports</span>
+                  <span className="text-doman-muted">Reports</span>
                   <span className="font-semibold">{addressResult.reportCount ?? 0}</span>
                 </div>
 
-                <p className="text-[10px] text-wallo-muted mt-2 break-all font-mono">
+                <p className="text-[10px] text-doman-muted mt-2 break-all font-mono">
                   {addressResult.address || addressResult.input || "-"}
                 </p>
 
-                <div className="mt-2 border-t border-wallo-border/70 pt-2">
+                <div className="mt-2 border-t border-doman-border/70 pt-2">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-wallo-muted">Scanned Tags</span>
+                    <span className="text-doman-muted">Scanned Tags</span>
                     <span className="font-semibold">{scannedTagNames.length}</span>
                   </div>
 
@@ -755,13 +752,13 @@ function Popup() {
                       {scannedTagNames.slice(0, 8).map((tagName, index) => (
                         <span
                           key={`${tagName}-${index}`}
-                          className="text-[10px] uppercase tracking-wide font-semibold px-2 py-0.5 rounded-full border border-wallo-border bg-wallo-surface text-wallo-secondary">
+                          className="text-[10px] uppercase tracking-wide font-semibold px-2 py-0.5 rounded-full border border-doman-border bg-doman-surface text-doman-secondary">
                           {tagName}
                         </span>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[10px] text-wallo-muted mt-1">No tags found in scan result.</p>
+                    <p className="text-[10px] text-doman-muted mt-1">No tags found in scan result.</p>
                   )}
                 </div>
               </div>
@@ -771,8 +768,8 @@ function Popup() {
 
         {/* ── Active Panel: Address Tagging ─────── */}
         {activePanel === "address-tagging" && (
-          <div className="bg-wallo-card border border-wallo-border rounded-xl p-3.5">
-            <span className="text-[11px] text-wallo-muted uppercase tracking-wide font-semibold">
+          <div className="bg-doman-card border border-doman-border rounded-xl p-3.5">
+            <span className="text-[11px] text-doman-muted uppercase tracking-wide font-semibold">
               Address Tagging
             </span>
 
@@ -782,17 +779,17 @@ function Popup() {
                 value={tagAddressInput}
                 onChange={(e) => setTagAddressInput(e.target.value)}
                 placeholder="Address to tag (0x...)"
-                className="w-full bg-wallo-surface border border-wallo-border rounded-lg px-3 py-2.5
-                         text-[12px] font-mono text-white outline-none focus:border-wallo-primary"
+                className="w-full bg-doman-surface border border-doman-border rounded-lg px-3 py-2.5
+                         text-[12px] font-mono text-white outline-none focus:border-doman-primary"
               />
             </div>
 
-            <div className="mt-2.5 rounded-lg border border-wallo-border bg-black/20 p-2.5 space-y-2.5">
+            <div className="mt-2.5 rounded-lg border border-doman-border bg-black/20 p-2.5 space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={tagType}
                   onChange={(e) => setTagType(e.target.value as AddressTagType)}
-                  className="bg-wallo-surface border border-wallo-border rounded-lg px-2 py-2 text-[11px] text-white outline-none focus:border-wallo-primary">
+                  className="bg-doman-surface border border-doman-border rounded-lg px-2 py-2 text-[11px] text-white outline-none focus:border-doman-primary">
                   {TAG_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
@@ -805,7 +802,7 @@ function Popup() {
                   onChange={(e) => setTagLabel(e.target.value)}
                   maxLength={80}
                   placeholder="Label (optional)"
-                  className="bg-wallo-surface border border-wallo-border rounded-lg px-2 py-2 text-[11px] text-white outline-none focus:border-wallo-primary"
+                  className="bg-doman-surface border border-doman-border rounded-lg px-2 py-2 text-[11px] text-white outline-none focus:border-doman-primary"
                 />
               </div>
 
@@ -815,17 +812,17 @@ function Popup() {
                 maxLength={260}
                 rows={2}
                 placeholder="Evidence URL or note (optional)"
-                className="w-full resize-none bg-wallo-surface border border-wallo-border rounded-lg px-2.5 py-2 text-[11px] text-white outline-none focus:border-wallo-primary"
+                className="w-full resize-none bg-doman-surface border border-doman-border rounded-lg px-2.5 py-2 text-[11px] text-white outline-none focus:border-doman-primary"
               />
 
               <button
                 onClick={submitAddressTag}
                 disabled={submittingTag}
-                className="w-full py-2 rounded-lg text-[11px] font-bold text-black wallo-gradient disabled:opacity-60 disabled:cursor-not-allowed">
+                className="w-full py-2 rounded-lg text-[11px] font-bold text-black doman-gradient disabled:opacity-60 disabled:cursor-not-allowed">
                 {submittingTag ? "Submitting..." : "Submit Address Tag"}
               </button>
 
-              {tagMessage && <p className="text-[10px] text-wallo-secondary">{tagMessage}</p>}
+              {tagMessage && <p className="text-[10px] text-doman-secondary">{tagMessage}</p>}
             </div>
           </div>
         )}
@@ -881,24 +878,24 @@ function Popup() {
               className={`w-full text-left px-3.5 py-3 border text-white
                          text-[13px] cursor-pointer rounded-lg flex items-center gap-2.5 font-sans
                          transition-all duration-150 group ${item.panel && item.panel === activePanel
-                  ? "bg-wallo-hover border-wallo-border"
-                  : "bg-transparent border-transparent hover:bg-wallo-hover hover:border-wallo-border"
+                  ? "bg-doman-hover border-doman-border"
+                  : "bg-transparent border-transparent hover:bg-doman-hover hover:border-doman-border"
                 }`}>
               <span className="text-lg flex-shrink-0">{item.icon}</span>
               <div className="flex-1 flex flex-col">
                 <span className="font-semibold text-[13px]">{item.label}</span>
-                <span className="text-[11px] text-wallo-muted mt-px">{item.desc}</span>
+                <span className="text-[11px] text-doman-muted mt-px">{item.desc}</span>
               </div>
               {item.tag && (
                 <span
                   className={`text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wide flex-shrink-0 ${item.tag === "HIGH"
-                    ? "bg-red-500/10 text-wallo-danger"
-                    : "bg-orange-500/10 text-wallo-warning"
+                    ? "bg-red-500/10 text-doman-danger"
+                    : "bg-orange-500/10 text-doman-warning"
                     }`}>
                   {item.tag}
                 </span>
               )}
-              <span className="text-wallo-muted text-base flex-shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-white">
+              <span className="text-doman-muted text-base flex-shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-white">
                 ›
               </span>
             </button>
@@ -906,51 +903,51 @@ function Popup() {
         </div>
 
         {menuFeedback && (
-          <div className="bg-wallo-card border border-wallo-border rounded-lg px-3 py-2">
-            <p className="text-[11px] text-wallo-secondary">{menuFeedback}</p>
+          <div className="bg-doman-card border border-doman-border rounded-lg px-3 py-2">
+            <p className="text-[11px] text-doman-secondary">{menuFeedback}</p>
           </div>
         )}
       </div>
 
       {scannerOpen && (
         <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px] z-50 flex items-end justify-center p-3">
-          <div className="w-full max-h-[82%] overflow-hidden rounded-2xl border border-wallo-border bg-[#121212] shadow-[0_24px_50px_rgba(0,0,0,0.5)]">
-            <div className="px-4 py-3 border-b border-wallo-border flex items-center justify-between">
+          <div className="w-full max-h-[82%] overflow-hidden rounded-2xl border border-doman-border bg-[#121212] shadow-[0_24px_50px_rgba(0,0,0,0.5)]">
+            <div className="px-4 py-3 border-b border-doman-border flex items-center justify-between">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.08em] text-wallo-muted font-semibold">
+                <p className="text-[11px] uppercase tracking-[0.08em] text-doman-muted font-semibold">
                   Contract Scanner
                 </p>
                 <h3 className="text-[14px] font-bold text-white">Deep Risk Checks</h3>
               </div>
               <button
                 onClick={() => setScannerOpen(false)}
-                className="px-2.5 py-1 rounded-lg text-[11px] border border-wallo-border text-wallo-secondary hover:text-white hover:border-zinc-400/50">
+                className="px-2.5 py-1 rounded-lg text-[11px] border border-doman-border text-doman-secondary hover:text-white hover:border-zinc-400/50">
                 Close
               </button>
             </div>
 
             <div className="p-4 overflow-y-auto max-h-[360px] space-y-3">
               {scannerLoading && (
-                <div className="rounded-xl border border-wallo-border bg-black/20 px-3 py-3 text-[12px] text-wallo-secondary">
+                <div className="rounded-xl border border-doman-border bg-black/20 px-3 py-3 text-[12px] text-doman-secondary">
                   Scanning contract permissions and risk patterns...
                 </div>
               )}
 
               {!scannerLoading && scannerError && (
-                <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-3 text-[12px] text-wallo-danger">
+                <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-3 text-[12px] text-doman-danger">
                   {scannerError}
                 </div>
               )}
 
               {!scannerLoading && scannerResult && (
                 <>
-                  <div className="rounded-xl border border-wallo-border bg-black/20 p-3 space-y-1.5">
+                  <div className="rounded-xl border border-doman-border bg-black/20 p-3 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-wallo-muted uppercase tracking-wide">Risk Score</span>
+                      <span className="text-[11px] text-doman-muted uppercase tracking-wide">Risk Score</span>
                       <span className="text-[14px] font-bold text-white">{scannerResult.riskScore}/100</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-wallo-muted uppercase tracking-wide">Level</span>
+                      <span className="text-[11px] text-doman-muted uppercase tracking-wide">Level</span>
                       <span
                         className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${scannerResult.level === "danger"
                           ? "bg-red-500/15 text-red-300 border border-red-500/35"
@@ -963,14 +960,14 @@ function Popup() {
                         {scannerResult.level}
                       </span>
                     </div>
-                    <p className="text-[10px] text-wallo-muted">
+                    <p className="text-[10px] text-doman-muted">
                       {scannerResult.address.slice(0, 8)}...{scannerResult.address.slice(-6)}
                     </p>
                   </div>
 
                   <div className="space-y-2">
                     {scannerResult.checks.map((item) => (
-                      <div key={item.key} className="rounded-lg border border-wallo-border bg-black/20 px-3 py-2.5">
+                      <div key={item.key} className="rounded-lg border border-doman-border bg-black/20 px-3 py-2.5">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-[12px] font-semibold text-white">{item.label}</p>
                           <span
@@ -985,14 +982,14 @@ function Popup() {
                             {item.status}
                           </span>
                         </div>
-                        <p className="text-[10px] text-wallo-secondary mt-1">{item.reason}</p>
+                        <p className="text-[10px] text-doman-secondary mt-1">{item.reason}</p>
                       </div>
                     ))}
                   </div>
 
                   <button
                     onClick={openDashboard}
-                    className="w-full py-2.5 rounded-lg text-[11px] font-bold text-white wallo-gradient">
+                    className="w-full py-2.5 rounded-lg text-[11px] font-bold text-white doman-gradient">
                     Open Dashboard for Full Contract Report
                   </button>
                 </>
@@ -1003,7 +1000,7 @@ function Popup() {
       )}
 
       {/* ── Footer ──────────────────────────────── */}
-      <div className="px-4 py-3 text-center text-[10px] text-wallo-muted border-t border-wallo-border flex items-center justify-center gap-1">
+      <div className="px-4 py-3 text-center text-[10px] text-doman-muted border-t border-doman-border flex items-center justify-center gap-1">
         <span>Scam signals: {stats.scamCount}</span>
         <span className="opacity-40">•</span>
         <span>Powered by Base</span>

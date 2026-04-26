@@ -29,7 +29,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     Wallo Extension                          │
+│                     Doman Extension                          │
 ├─────────────────────────────────────────────────────────────┤
 │                                                              │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
@@ -46,7 +46,7 @@
 │         └────────────────┼────────────────┘                  │
 │                          ▼                                   │
 │                   ┌─────────────┐                            │
-│                   │ Wallo API   │                            │
+│                   │ Doman API   │                            │
 │                   │ /api/v1/*   │                            │
 │                   └─────────────┘                            │
 └─────────────────────────────────────────────────────────────┘
@@ -61,7 +61,7 @@
 ```json
 {
   "manifest_version": 3,
-  "name": "Wallo - Web3 Scam Detector",
+  "name": "Doman - Web3 Scam Detector",
   "version": "1.0.0",
   "description": "Protect yourself from Web3 scams on Base chain",
   "permissions": ["storage", "activeTab", "scripting"],
@@ -73,7 +73,7 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "Wallo - Check this address"
+    "default_title": "Doman - Check this address"
   },
   "background": {
     "service_worker": "background.js",
@@ -110,7 +110,7 @@
 | `storage`          | Cache API responses, user settings    |
 | `activeTab`        | Detect addresses on current page      |
 | `scripting`        | Inject warning banners dynamically    |
-| `host_permissions` | Access Wallo API, detect on all sites |
+| `host_permissions` | Access Doman API, detect on all sites |
 
 ### Why These Permissions?
 
@@ -124,7 +124,7 @@
 ## 📁 Component Structure
 
 ```
-wallo-extension/
+doman-extension/
 ├── manifest.json
 ├── popup.html
 ├── popup.js
@@ -262,7 +262,7 @@ async function processAddresses(addresses: string[]): Promise<void> {
  * Initialize content script
  */
 function init(): void {
-  console.log("Wallo content script initialized");
+  console.log("Doman content script initialized");
 
   // Initial scan
   const addresses = detectAddresses();
@@ -323,7 +323,7 @@ The background service worker handles:
 import { scanInput, checkDomain } from "./utils/api";
 
 // Cache configuration
-const CACHE_KEY = "wallo_cache";
+const CACHE_KEY = "doman_cache";
 const CACHE_DURATION = 3600000; // 1 hour
 
 // In-memory cache for faster access
@@ -497,7 +497,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("Wallo extension installed");
+  console.log("Doman extension installed");
   initCache();
 });
 
@@ -524,15 +524,15 @@ The popup provides quick access to:
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wallo - Web3 Scam Detector</title>
+    <title>Doman - Web3 Scam Detector</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <div class="container">
       <!-- Header -->
       <header class="header">
-        <img src="icons/icon48.png" alt="Wallo" class="logo" />
-        <h1>Wallo</h1>
+        <img src="icons/icon48.png" alt="Doman" class="logo" />
+        <h1>Doman</h1>
       </header>
 
       <!-- Search Section -->
@@ -1042,26 +1042,26 @@ export async function checkCurrentDomain(): Promise<any> {
 export function showScamWarning(data: any): void {
   // Create warning overlay
   const overlay = document.createElement("div");
-  overlay.id = "wallo-scam-warning";
+  overlay.id = "doman-scam-warning";
   overlay.innerHTML = `
-    <div class="wallo-warning-container">
-      <div class="wallo-warning-icon">⚠️</div>
+    <div class="doman-warning-container">
+      <div class="doman-warning-icon">⚠️</div>
       <h1>WARNING: This site may be a scam!</h1>
-      <p class="wallo-warning-domain">${data.domain}</p>
-      <p class="wallo-warning-reason">
+      <p class="doman-warning-domain">${data.domain}</p>
+      <p class="doman-warning-reason">
         Risk Score: ${data.riskScore}/100<br>
         Category: ${data.category}
       </p>
-      <div class="wallo-warning-actions">
-        <button id="wallo-leave-site" class="wallo-btn wallo-btn-danger">
+      <div class="doman-warning-actions">
+        <button id="doman-leave-site" class="doman-btn doman-btn-danger">
           Leave this site
         </button>
-        <button id="wallo-ignore-warning" class="wallo-btn wallo-btn-secondary">
+        <button id="doman-ignore-warning" class="doman-btn doman-btn-secondary">
           I understand, continue
         </button>
       </div>
-      <p class="wallo-warning-disclaimer">
-        This warning is provided by Wallo. Always verify URLs before connecting
+      <p class="doman-warning-disclaimer">
+        This warning is provided by Doman. Always verify URLs before connecting
         your wallet or signing transactions.
       </p>
     </div>
@@ -1070,7 +1070,7 @@ export function showScamWarning(data: any): void {
   // Inject styles
   const style = document.createElement("style");
   style.textContent = `
-    #wallo-scam-warning {
+    #doman-scam-warning {
       position: fixed;
       top: 0;
       left: 0;
@@ -1083,7 +1083,7 @@ export function showScamWarning(data: any): void {
       justify-content: center;
       font-family: 'Space Grotesk', system-ui, sans-serif;
     }
-    .wallo-warning-container {
+    .doman-warning-container {
       background: #0D0D0D;
       border: 1px solid #1F1F1F;
       border-radius: 16px;
@@ -1093,32 +1093,32 @@ export function showScamWarning(data: any): void {
       color: #E5E7EB;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     }
-    .wallo-warning-icon {
+    .doman-warning-icon {
       font-size: 64px;
       margin-bottom: 20px;
     }
-    .wallo-warning-container h1 {
+    .doman-warning-container h1 {
       color: #f87171;
       margin-bottom: 10px;
     }
-    .wallo-warning-domain {
+    .doman-warning-domain {
       font-size: 18px;
       font-weight: bold;
       color: #E5E7EB;
       font-family: 'Geist Mono', monospace;
       margin-bottom: 20px;
     }
-    .wallo-warning-reason {
+    .doman-warning-reason {
       color: #9CA3AF;
       margin-bottom: 30px;
     }
-    .wallo-warning-actions {
+    .doman-warning-actions {
       display: flex;
       gap: 10px;
       justify-content: center;
       margin-bottom: 20px;
     }
-    .wallo-btn {
+    .doman-btn {
       padding: 12px 24px;
       border-radius: 9999px;
       border: 1px solid transparent;
@@ -1126,16 +1126,16 @@ export function showScamWarning(data: any): void {
       font-size: 14px;
       font-weight: 600;
     }
-    .wallo-btn-danger {
+    .doman-btn-danger {
       background: #ef4444;
       color: white;
     }
-    .wallo-btn-secondary {
+    .doman-btn-secondary {
       background: transparent;
       border-color: #1F1F1F;
       color: #E5E7EB;
     }
-    .wallo-warning-disclaimer {
+    .doman-warning-disclaimer {
       font-size: 12px;
       color: #9CA3AF;
     }
@@ -1145,16 +1145,16 @@ export function showScamWarning(data: any): void {
   document.body.appendChild(overlay);
 
   // Event listeners
-  document.getElementById("wallo-leave-site")?.addEventListener("click", () => {
+  document.getElementById("doman-leave-site")?.addEventListener("click", () => {
     window.history.back();
   });
 
   document
-    .getElementById("wallo-ignore-warning")
+    .getElementById("doman-ignore-warning")
     ?.addEventListener("click", () => {
       overlay.remove();
       // Store in session storage to not show again
-      sessionStorage.setItem("wallo-warning-dismissed", data.domain);
+      sessionStorage.setItem("doman-warning-dismissed", data.domain);
     });
 }
 
@@ -1163,7 +1163,7 @@ export function showScamWarning(data: any): void {
  */
 export async function initDomainChecker(): Promise<void> {
   // Check if already dismissed
-  const dismissed = sessionStorage.getItem("wallo-warning-dismissed");
+  const dismissed = sessionStorage.getItem("doman-warning-dismissed");
   if (dismissed === window.location.hostname) {
     return;
   }
@@ -1230,7 +1230,7 @@ async function apiCall<T>(
 }
 
 /**
- * Get address details via Wallo API
+ * Get address details via Doman API
  */
 export async function getAddress(address: string): Promise<any> {
   const result = await apiCall<any>(`/api/v1/address/${address}`);
@@ -1238,7 +1238,7 @@ export async function getAddress(address: string): Promise<any> {
 }
 
 /**
- * Scan address / ENS / domain via Wallo API
+ * Scan address / ENS / domain via Doman API
  */
 export async function scanInput(
   input: string,
@@ -1268,7 +1268,7 @@ export async function batchScanAddresses(addresses: string[]): Promise<any> {
 }
 
 /**
- * Check domain via Wallo API
+ * Check domain via Doman API
  */
 export async function checkDomain(domain: string): Promise<any> {
   const result = await apiCall<any>(
@@ -1355,7 +1355,7 @@ export async function deleteAddressTag(
 ```typescript
 // types/index.ts
 
-export interface WalloMessage {
+export interface DomanMessage {
   type: MessageType;
   data: any;
 }
@@ -1556,7 +1556,7 @@ function sanitizeAddress(address: string): string {
 async function requestPermission(action: string): Promise<boolean> {
   return new Promise((resolve) => {
     const confirmed = confirm(
-      `Wallo wants to: ${action}\n\nDo you allow this action?`,
+      `Doman wants to: ${action}\n\nDo you allow this action?`,
     );
     resolve(confirmed);
   });
@@ -1607,14 +1607,14 @@ npm run package
   "scripts": {
     "build": "webpack --mode production",
     "dev": "webpack --mode development --watch",
-    "package": "zip -r wallo-extension.zip dist/ -x '*.map'"
+    "package": "zip -r doman-extension.zip dist/ -x '*.map'"
   }
 }
 ```
 
 ### Web Store Listing
 
-- **Title:** Wallo - Web3 Scam Detector for Base Chain
+- **Title:** Doman - Web3 Scam Detector for Base Chain
 - **Description:** Protect yourself from Web3 scams. Detect malicious addresses, phishing sites, and risky contracts on Base chain.
 - **Categories:** Security, Productivity, Tools
 - **Permissions:** storage, activeTab, scripting
@@ -1625,7 +1625,7 @@ npm run package
 
 - **Frontend Integration Guide:** `FRONTEND_INTEGRATION.md`
 - **API Documentation:** See all endpoints in PRD
-- **Postman Collection:** `postman/Wallo-API-Collection.postman_collection.json`
+- **Postman Collection:** `postman/Doman-API-Collection.postman_collection.json`
 - **Chrome Extension Docs:** https://developer.chrome.com/docs/extensions
 
 ---

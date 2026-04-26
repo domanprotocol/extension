@@ -1,5 +1,5 @@
 /**
- * WALLO Wallet Bridge — Content Script (ISOLATED world)
+ * DOMAN Wallet Bridge — Content Script (ISOLATED world)
  *
  * Lightweight content script that:
  * - Listens for wallet events (accountsChanged, chainChanged) from the page
@@ -29,7 +29,7 @@ async function setupWalletEventForwarding() {
 }
 
 // Listen for wallet events forwarded from MAIN world
-window.addEventListener("wallo-wallet-event", ((event: CustomEvent) => {
+window.addEventListener("doman-wallet-event", ((event: CustomEvent) => {
   const { event: eventName, data } = event.detail
 
   chrome.runtime.sendMessage({
@@ -44,4 +44,4 @@ window.addEventListener("wallo-wallet-event", ((event: CustomEvent) => {
 // Setup event forwarding
 setupWalletEventForwarding()
 
-console.log("🛡️ WALLO wallet bridge loaded")
+console.log("🛡️ DOMAN wallet bridge loaded")

@@ -10,31 +10,31 @@
   }
 
   body {
-    @apply bg-wallo-bg text-white;
+    @apply bg-doman-bg text-white;
     font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
   }
 }
 
 @layer utilities {
-  .wallo-header-gradient {
+  .doman-header-gradient {
     background: linear-gradient(135deg, #0f172a 0%, #111827 55%, #0b1220 100%);
   }
 
-  .wallo-gradient {
-    @apply bg-gradient-to-br from-wallo-primary to-wallo-primary-dark;
+  .doman-gradient {
+    @apply bg-gradient-to-br from-doman-primary to-doman-primary-dark;
   }
 
-  .wallo-glow-blue {
+  .doman-glow-blue {
     box-shadow: 0 2px 14px rgba(59, 130, 246, 0.24);
   }
 
-  .wallo-glow-blue-hover {
+  .doman-glow-blue-hover {
     box-shadow: 0 4px 20px rgba(59, 130, 246, 0.32);
   }
 }
 
 @layer components {
-  .wallo-spinner {
+  .doman-spinner {
     @apply w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin;
   }
 }

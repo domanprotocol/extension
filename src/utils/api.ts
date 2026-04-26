@@ -1,5 +1,5 @@
 const DEFAULT_API_BASE = "http://localhost:3000"
-const API_BASE = (process.env.PLASMO_PUBLIC_WALLO_API_BASE || DEFAULT_API_BASE).replace(/\/$/, "")
+const API_BASE = (process.env.PLASMO_PUBLIC_DOMAN_API_BASE || DEFAULT_API_BASE).replace(/\/$/, "")
 
 interface ApiEnvelope<T> {
   success: boolean

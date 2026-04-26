@@ -17,7 +17,7 @@ module.exports = {
         mono: ["'Geist Mono'", "'SF Mono'", "Consolas", "monospace"],
       },
       colors: {
-        wallo: {
+        doman: {
           primary: "#3b82f6",
           "primary-dark": "#2563eb",
           danger: "#f87171",

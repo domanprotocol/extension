@@ -1,7 +1,7 @@
 /**
- * WALLO Content Script — Badge overlay
+ * DOMAN Content Script — Badge overlay
  *
- * Shows a small floating "WALLO Active" badge ONLY on dApp pages.
+ * Shows a small floating "DOMAN Active" badge ONLY on dApp pages.
  * Uses dApp detection to avoid showing on regular websites.
  */
 import type { PlasmoCSConfig } from "plasmo"
@@ -15,7 +15,7 @@ export const config: PlasmoCSConfig = {
   run_at: "document_idle",
 }
 
-function WALLOContentScript() {
+function DOMANContentScript() {
   const [isDApp, setIsDApp] = useState(false)
   const [showActiveTag, setShowActiveTag] = useState(true)
   const [protectionEnabled, setProtectionEnabled] = useState(true)
@@ -26,12 +26,12 @@ function WALLOContentScript() {
     const detected = detectDApp()
     setIsDApp(detected)
 
-    chrome.storage.local.get(["walloShowActiveTag", "walloProtectionEnabled"], (result) => {
-      if (typeof result.walloShowActiveTag === "boolean") {
-        setShowActiveTag(result.walloShowActiveTag)
+    chrome.storage.local.get(["domanShowActiveTag", "domanProtectionEnabled"], (result) => {
+      if (typeof result.domanShowActiveTag === "boolean") {
+        setShowActiveTag(result.domanShowActiveTag)
       }
-      if (typeof result.walloProtectionEnabled === "boolean") {
-        setProtectionEnabled(result.walloProtectionEnabled)
+      if (typeof result.domanProtectionEnabled === "boolean") {
+        setProtectionEnabled(result.domanProtectionEnabled)
       }
     })
 
@@ -40,11 +40,11 @@ function WALLOContentScript() {
       area: string
     ) => {
       if (area !== "local") return
-      if (changes.walloShowActiveTag) {
-        setShowActiveTag(!!changes.walloShowActiveTag.newValue)
+      if (changes.domanShowActiveTag) {
+        setShowActiveTag(!!changes.domanShowActiveTag.newValue)
       }
-      if (changes.walloProtectionEnabled) {
-        setProtectionEnabled(!!changes.walloProtectionEnabled.newValue)
+      if (changes.domanProtectionEnabled) {
+        setProtectionEnabled(!!changes.domanProtectionEnabled.newValue)
       }
     }
 
@@ -164,7 +164,7 @@ function WALLOContentScript() {
       title.style.textTransform = "uppercase"
       title.style.color = "#e5e7eb"
       title.style.marginBottom = "4px"
-      title.textContent = "WALLO Address"
+      title.textContent = "DOMAN Address"
 
       const monoAddress = document.createElement("div")
       monoAddress.style.fontFamily = "'Geist Mono', Consolas, monospace"
@@ -320,7 +320,7 @@ function WALLOContentScript() {
     }
 
     if (detected) {
-      console.log("🛡️ WALLO: dApp detected on", window.location.hostname)
+      console.log("🛡️ DOMAN: dApp detected on", window.location.hostname)
     }
 
     return () => {
@@ -349,7 +349,7 @@ function WALLOContentScript() {
           ? "#4ade80"
           : "#a1a1aa"
 
-  const chipLabel = protectionEnabled ? `WALLO ${levelText}` : "WALLO PAUSED"
+  const chipLabel = protectionEnabled ? `DOMAN ${levelText}` : "DOMAN PAUSED"
 
   return (
     <div
@@ -389,4 +389,4 @@ function WALLOContentScript() {
   )
 }
 
-export default WALLOContentScript
+export default DOMANContentScript

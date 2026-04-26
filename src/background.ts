@@ -334,7 +334,7 @@ async function handleInitWalletEventBridge(tabId?: number): Promise<void> {
     target: { tabId },
     world: "MAIN",
     func: () => {
-      const marker = "__WALLO_EVENT_BRIDGE_ATTACHED__"
+      const marker = "__DOMAN_EVENT_BRIDGE_ATTACHED__"
       if ((window as any)[marker]) {
         return
       }
@@ -349,7 +349,7 @@ async function handleInitWalletEventBridge(tabId?: number): Promise<void> {
 
         provider.on("accountsChanged", (accounts: string[]) => {
           window.dispatchEvent(
-            new CustomEvent("wallo-wallet-event", {
+            new CustomEvent("doman-wallet-event", {
               detail: { event: "accountsChanged", data: accounts },
             })
           )
@@ -357,7 +357,7 @@ async function handleInitWalletEventBridge(tabId?: number): Promise<void> {
 
         provider.on("chainChanged", (chainId: string) => {
           window.dispatchEvent(
-            new CustomEvent("wallo-wallet-event", {
+            new CustomEvent("doman-wallet-event", {
               detail: { event: "chainChanged", data: chainId },
             })
           )

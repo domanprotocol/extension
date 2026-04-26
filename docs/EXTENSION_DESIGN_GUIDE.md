@@ -1,4 +1,4 @@
-# Wallo Extension Design Guide
+# Doman Extension Design Guide
 
 **Version:** 1.1  
 **Date:** 2026-04-26  
@@ -712,7 +712,7 @@ npm install lucide
 
 ```css
 /* Inline warning for addresses */
-.wallo-address-warning {
+.doman-address-warning {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -728,13 +728,13 @@ npm install lucide
   transition: all 0.15s ease;
 }
 
-.wallo-address-warning:hover {
+.doman-address-warning:hover {
   background: rgba(239, 68, 68, 0.25);
   border-color: rgba(239, 68, 68, 0.6);
 }
 
 /* Warning icon */
-.wallo-warning-icon {
+.doman-warning-icon {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
@@ -745,7 +745,7 @@ npm install lucide
 
 ```css
 /* Full page overlay for scam domains */
-.wallo-scam-overlay {
+.doman-scam-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -760,7 +760,7 @@ npm install lucide
   animation: fade-in 0.2s ease;
 }
 
-.wallo-scam-card {
+.doman-scam-card {
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: 20px;
@@ -769,19 +769,19 @@ npm install lucide
   text-align: center;
 }
 
-.wallo-scam-icon {
+.doman-scam-icon {
   font-size: 64px;
   margin-bottom: 16px;
 }
 
-.wallo-scam-title {
+.doman-scam-title {
   font-size: 24px;
   font-weight: 700;
   color: #f87171;
   margin-bottom: 8px;
 }
 
-.wallo-scam-domain {
+.doman-scam-domain {
   font-family: "Geist Mono", monospace;
   font-size: 16px;
   color: var(--foreground);
@@ -789,7 +789,7 @@ npm install lucide
   margin-bottom: 20px;
 }
 
-.wallo-scam-actions {
+.doman-scam-actions {
   display: flex;
   gap: 12px;
   justify-content: center;
@@ -801,7 +801,7 @@ npm install lucide
 
 ```css
 /* Tooltip for address info */
-.wallo-tooltip {
+.doman-tooltip {
   position: absolute;
   z-index: 999998;
   background: var(--card);
@@ -814,23 +814,23 @@ npm install lucide
   pointer-events: none;
 }
 
-.wallo-tooltip-score {
+.doman-tooltip-score {
   font-size: 32px;
   font-weight: 700;
   line-height: 1;
 }
 
-.wallo-tooltip-score.safe {
+.doman-tooltip-score.safe {
   color: #4ade80;
 }
-.wallo-tooltip-score.warning {
+.doman-tooltip-score.warning {
   color: #facc15;
 }
-.wallo-tooltip-score.danger {
+.doman-tooltip-score.danger {
   color: #f87171;
 }
 
-.wallo-tooltip-address {
+.doman-tooltip-address {
   font-family: "Geist Mono", monospace;
   font-size: 12px;
   color: var(--muted);
@@ -838,7 +838,7 @@ npm install lucide
   word-break: break-all;
 }
 
-.wallo-tooltip-badge {
+.doman-tooltip-badge {
   margin-top: 12px;
   display: inline-flex;
 }
@@ -848,7 +848,7 @@ npm install lucide
 
 ```css
 /* Toast notifications */
-.wallo-toast {
+.doman-toast {
   position: fixed;
   bottom: 20px;
   right: 20px;
@@ -876,19 +876,19 @@ npm install lucide
   }
 }
 
-.wallo-toast.success {
+.doman-toast.success {
   border-color: rgba(34, 197, 94, 0.5);
 }
 
-.wallo-toast.error {
+.doman-toast.error {
   border-color: rgba(239, 68, 68, 0.5);
 }
 
-.wallo-toast-icon {
+.doman-toast-icon {
   flex-shrink: 0;
 }
 
-.wallo-toast-message {
+.doman-toast-message {
   flex: 1;
   font-size: 14px;
   color: var(--foreground);
@@ -902,7 +902,7 @@ npm install lucide
 ### Base Styles (Include First)
 
 ```css
-/* Wallo Extension Base Styles */
+/* Doman Extension Base Styles */
 :root {
   --background: #000000;
   --foreground: #e5e7eb;
@@ -1213,7 +1213,7 @@ body {
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       </svg>
     </div>
-    <span class="popup-title">Wallo</span>
+    <span class="popup-title">Doman</span>
   </header>
 
   <!-- Content -->

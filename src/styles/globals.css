@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --wallo-primary: #3b82f6;
-  --wallo-primary-dark: #2563eb;
-  --wallo-danger: #f87171;
-  --wallo-success: #4ade80;
-  --wallo-warning: #facc15;
-  --wallo-background: #000000;
-  --wallo-card: #0d0d0d;
-  --wallo-surface: #0a0a0a;
-  --wallo-border: #1f1f1f;
-  --wallo-muted: #9ca3af;
-  --wallo-secondary: #c5c7cc;
+  --doman-primary: #3b82f6;
+  --doman-primary-dark: #2563eb;
+  --doman-danger: #f87171;
+  --doman-success: #4ade80;
+  --doman-warning: #facc15;
+  --doman-background: #000000;
+  --doman-card: #0d0d0d;
+  --doman-surface: #0a0a0a;
+  --doman-border: #1f1f1f;
+  --doman-muted: #9ca3af;
+  --doman-secondary: #c5c7cc;
 }
