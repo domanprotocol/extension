@@ -223,14 +223,19 @@ graph TB
         E3["MetaMask / Coinbase Wallet<br/>window.ethereum"]
     end
 
-    P1 & P2 & P3 & P4 <-->|"chrome.runtime.sendMessage"| BG1 & BG2 & BG3 & BG4
+    P1 <-->|"chrome.runtime.sendMessage"| BG1
+    P2 <-->|"chrome.runtime.sendMessage"| BG2
+    P3 <-->|"chrome.runtime.sendMessage"| BG3
+    P4 <-->|"chrome.runtime.sendMessage"| BG4
     C1 -->|"INPAGE_EVENT"| BG1
     C2 -->|"CHECK_DAPP"| BG2
     C3 -->|"DAPP_RESULT"| BG5
 
     BG1 <-->|"executeScript(MAIN)"| E3
     BG2 -->|"fetch"| E1
-    BG2 & BG3 & BG4 -->|"fetch"| E2
+    BG2 -->|"fetch"| E2
+    BG3 -->|"fetch"| E2
+    BG4 -->|"fetch"| E2
 ```
 
 ### Component Communication
@@ -238,8 +243,8 @@ graph TB
 ```mermaid
 graph LR
     subgraph "Execution Worlds"
-        MW["MAIN World<br/>window.ethereum access"]
-        IW["ISOLATED World<br/>Chrome API access"]
+        MW["MAIN World\nwindow.ethereum access"]
+        IW["ISOLATED World\nChrome API access"]
     end
 
     subgraph "Content Scripts"
@@ -251,13 +256,14 @@ graph LR
     POP["Popup UI"]
     BG["Background Worker"]
 
-    MW <-->"CustomEvent<br/>doman-wallet-event"<--> IW
+    MW <-->|"CustomEvent doman-wallet-event"| IW
     WB -->|"chrome.runtime.sendMessage"| BG
     DC -->|"chrome.runtime.sendMessage"| BG
     AO -->|"chrome.runtime.sendMessage"| BG
     POP <-->|"chrome.runtime.sendMessage"| BG
     BG -->|"chrome.scripting.executeScript"| MW
-    BG -->|"chrome.tabs.sendMessage"| DC & AO
+    BG -->|"chrome.tabs.sendMessage"| DC
+    BG -->|"chrome.tabs.sendMessage"| AO
     BG <-->|"chrome.storage.local"| POP
 ```
 
