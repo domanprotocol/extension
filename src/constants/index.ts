@@ -4,6 +4,10 @@ export const BASE_CHAIN_ID_HEX = "0x2105"
 export const BASE_RPC_URL = "https://mainnet.base.org"
 export const BASE_EXPLORER_URL = "https://basescan.org"
 
+// ── Network Mode ────────────────────────────────────
+export const IS_TESTNET = true
+export const NETWORK_LABEL = IS_TESTNET ? "Testnet" : "Mainnet"
+
 // ── Message Types ───────────────────────────────────
 export const MSG = {
   // Wallet

@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react"
 
-import { BASE_CHAIN_ID, MSG, type WalletState, DEFAULT_WALLET_STATE } from "./constants"
+import { BASE_CHAIN_ID, MSG, type WalletState, DEFAULT_WALLET_STATE, IS_TESTNET, NETWORK_LABEL } from "./constants"
 import logo from "./assets/logo.png"
 import icon from "./assets/icon.png"
 
@@ -323,13 +323,18 @@ function Popup() {
       return
     }
 
+    if (!wallet.connected || !wallet.address) {
+      setTagMessage("Connect your wallet first to submit a tag")
+      return
+    }
+
     const targetAddress = tagAddressInput.trim()
     if (!/^0x[a-fA-F0-9]{40}$/.test(targetAddress)) {
       setTagMessage("Insert a valid address first")
       return
     }
 
-    if (wallet.address && targetAddress.toLowerCase() === wallet.address.toLowerCase()) {
+    if (targetAddress.toLowerCase() === wallet.address.toLowerCase()) {
       setTagMessage("You cannot submit a community tag for your own address")
       return
     }
@@ -519,7 +524,7 @@ function Popup() {
           <img src={logo} alt="DOMAN" className="drop-shadow-md w-24" />
         </div>
         <span className="text-[10px] bg-white/15 px-2 py-0.5 rounded-full font-semibold z-10 backdrop-blur-sm">
-          v0.1
+          v0.2
         </span>
       </div>
 
@@ -623,13 +628,22 @@ function Popup() {
                 <span className="w-1.5 h-1.5 rounded-full bg-doman-success shadow-[0_0_8px_rgba(52,199,89,0.5)] animate-pulse-glow inline-block" />
                 Connected
               </div>
-              <span
-                className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${isOnBase
-                  ? "bg-blue-500/10 text-doman-primary"
-                  : "bg-orange-500/10 text-doman-warning"
-                  }`}>
-                {isOnBase ? "🔵 Base" : "⚠️ Wrong Network"}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${IS_TESTNET
+                    ? "bg-amber-500/15 text-amber-300 border border-amber-500/35"
+                    : "bg-blue-500/10 text-doman-primary"
+                    }`}>
+                  {IS_TESTNET ? "🧪 Testnet" : "🟢 Mainnet"}
+                </span>
+                <span
+                  className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${isOnBase
+                    ? "bg-blue-500/10 text-doman-primary"
+                    : "bg-orange-500/10 text-doman-warning"
+                    }`}>
+                  {isOnBase ? "Base" : "⚠️ Wrong"}
+                </span>
+              </div>
             </div>
 
             {/* Address */}
@@ -637,16 +651,25 @@ function Popup() {
               {shortAddress}
             </p>
 
-            {/* Switch network button */}
+            {/* Switch network button — disabled during testnet */}
             {!isOnBase && (
               <button
-                onClick={switchToBase}
+                onClick={IS_TESTNET ? undefined : switchToBase}
+                disabled={IS_TESTNET}
                 id="switch-network-btn"
-                className="w-full py-2 px-4 bg-gradient-to-br from-doman-warning to-amber-600 text-black
-                           rounded-lg text-xs font-bold mb-2 transition-all duration-200
-                           hover:shadow-[0_4px_16px_rgba(255,149,0,0.3)] active:scale-[0.98]">
-                Switch to Base Network
+                className={`w-full py-2 px-4 rounded-lg text-xs font-bold mb-2 transition-all duration-200 ${IS_TESTNET
+                  ? "bg-zinc-700/40 text-zinc-400 cursor-not-allowed border border-zinc-600/40"
+                  : "bg-gradient-to-br from-doman-warning to-amber-600 text-black hover:shadow-[0_4px_16px_rgba(255,149,0,0.3)] active:scale-[0.98]"
+                  }`}>
+                {IS_TESTNET ? "Network switch disabled (Testnet)" : "Switch to Base Network"}
               </button>
+            )}
+
+            {/* Testnet notice */}
+            {IS_TESTNET && (
+              <p className="text-[10px] text-amber-300/70 mb-2 leading-relaxed">
+                Running on {NETWORK_LABEL} — network switching is disabled until mainnet launch.
+              </p>
             )}
 
             {/* Disconnect button */}

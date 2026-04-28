@@ -51,11 +51,12 @@ function updateWalletState(newState: Partial<WalletState>) {
 }
 
 // ── dApp Safety Cache ───────────────────────────────
-const safetyCache = new Map<string, { level: SafetyLevel; timestamp: number }>()
+const safetyCache = new Map<string, { level: SafetyLevel; reason?: string; timestamp: number }>()
 const CACHE_TTL = 10 * 60 * 1000 // 10 minutes
 
 const addressRegex = /^0x[a-fA-F0-9]{40}$/
 const ALLOWED_TAGS: AddressTagType[] = ["scammer", "suspicious", "verified", "bot", "personal"]
+const trackedDomains = new Set<string>()
 
 // ── Message Handler ─────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -400,10 +401,54 @@ async function handleCheckDapp(url: string): Promise<{ level: SafetyLevel; reaso
   // Check cache first
   const cached = safetyCache.get(hostname)
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-    return { level: cached.level }
+    return { level: cached.level, reason: cached.reason }
   }
 
-  // ── Step 1: GoPlus API check (online, real-time, primary) ──
+  // ── Step 1: Local blacklist (instant, offline) ──
+  const isLocalScam = KNOWN_SCAM_DOMAINS.some(
+    (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+  )
+  if (isLocalScam) {
+    safetyCache.set(hostname, { level: "danger", timestamp: Date.now() })
+    return { level: "danger", reason: "Domain matched known scam blacklist." }
+  }
+
+  const isLocalSafe = KNOWN_SAFE_DOMAINS.some(
+    (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
+  )
+
+  // ── Step 2: DOMAN API check (our database, primary source) ──
+  let domanResult: { isScam?: boolean; riskScore?: number; category?: string } | null = null
+  try {
+    domanResult = await checkDomainApi(hostname)
+    // Track visited dApp to our database
+    trackDappVisit(hostname, domanResult).catch(() => {})
+  } catch {
+    domanResult = null
+  }
+
+  if (domanResult?.isScam) {
+    safetyCache.set(hostname, { level: "danger", timestamp: Date.now() })
+    return { level: "danger", reason: "DOMAN database flagged this domain as a scam." }
+  }
+
+  if (domanResult && !domanResult.isScam && (domanResult.riskScore ?? 0) < 40) {
+    safetyCache.set(hostname, { level: "safe", timestamp: Date.now() })
+    return { level: "safe" }
+  }
+
+  if (domanResult && (domanResult.riskScore ?? 0) >= 60) {
+    safetyCache.set(hostname, { level: "warning", timestamp: Date.now() })
+    return { level: "warning", reason: "DOMAN detected elevated risk for this domain. Proceed with caution." }
+  }
+
+  // If local safe list matched and DOMAN API had no concerns
+  if (isLocalSafe) {
+    safetyCache.set(hostname, { level: "safe", timestamp: Date.now() })
+    return { level: "safe" }
+  }
+
+  // ── Step 3: GoPlus API check (secondary, phishing-specific) ──
   try {
     const encodedUrl = encodeURIComponent(url)
     const response = await fetch(`${GOPLUS_PHISHING_API}?url=${encodedUrl}`)
@@ -414,47 +459,49 @@ async function handleCheckDapp(url: string): Promise<{ level: SafetyLevel; reaso
 
     if (data?.result?.phishing_site === 1) {
       safetyCache.set(hostname, { level: "danger", timestamp: Date.now() })
-      return { level: "danger", reason: "GoPlus Security has flagged this site as a phishing site" }
+      return { level: "danger", reason: "GoPlus Security has flagged this site as a phishing site." }
     }
 
-    const isLocalSafe = KNOWN_SAFE_DOMAINS.some(
-      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
-    )
-
-    if (isLocalSafe) {
+    // GoPlus clean + DOMAN clean or local safe
+    if (domanResult && !domanResult.isScam) {
       safetyCache.set(hostname, { level: "safe", timestamp: Date.now() })
       return { level: "safe" }
     }
 
-    // API says not phishing, but domain is unverified by local safelist.
+    // GoPlus says not phishing but no DOMAN data
     safetyCache.set(hostname, { level: "warning", timestamp: Date.now() })
     return {
       level: "warning",
-      reason: "API check passed, but this site is not in DOMAN verified dApp list. Stay cautious."
+      reason: "Not in DOMAN verified dApp list. Stay cautious."
     }
   } catch {
-    // ── Step 2: Fallback local checks when API is unavailable ──
-    const isLocalScam = KNOWN_SCAM_DOMAINS.some(
-      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
-    )
-    if (isLocalScam) {
-      safetyCache.set(hostname, { level: "danger", timestamp: Date.now() })
-      return { level: "danger", reason: "API unavailable. Domain matched local scam blacklist." }
-    }
-
-    const isLocalSafe = KNOWN_SAFE_DOMAINS.some(
-      (domain) => hostname === domain || hostname.endsWith(`.${domain}`)
-    )
-    if (isLocalSafe) {
+    // GoPlus unreachable — rely on DOMAN + local
+    if (domanResult && !domanResult.isScam) {
       safetyCache.set(hostname, { level: "safe", timestamp: Date.now() })
-      return { level: "safe", reason: "API unavailable. Domain matched local verified dApp list." }
+      return { level: "safe" }
     }
 
     safetyCache.set(hostname, { level: "warning", timestamp: Date.now() })
     return {
       level: "warning",
-      reason: "Could not reach security API. This site is unverified."
+      reason: "Could not verify this site. Proceed with caution."
     }
+  }
+}
+
+async function trackDappVisit(
+  hostname: string,
+  _domainData?: { isScam?: boolean; riskScore?: number; category?: string } | null
+) {
+  // Only scan once per session per domain — don't spam the server
+  if (trackedDomains.has(hostname)) return
+  trackedDomains.add(hostname)
+
+  const checker = walletState.connected ? walletState.address : undefined
+  try {
+    await scanInputApi(hostname, checker || undefined)
+  } catch {
+    // Silent — tracking should not block UX
   }
 }
 
@@ -552,13 +599,17 @@ async function handleSubmitAddressTag(payload: {
     throw new Error("Invalid tag type")
   }
 
-  const normalizedLabel = (payload?.label || "").trim().slice(0, 80)
-  const normalizedEvidence = (payload?.evidence || "").trim().slice(0, 260)
   const normalizedSubmitter = (payload?.submittedBy || "").trim().toLowerCase()
+  if (!addressRegex.test(normalizedSubmitter)) {
+    throw new Error("Wallet connection required to submit a tag")
+  }
 
-  if (addressRegex.test(normalizedSubmitter) && normalizedSubmitter === normalizedAddress) {
+  if (normalizedSubmitter === normalizedAddress) {
     throw new Error("Self-tagging is not allowed for community tags")
   }
+
+  const normalizedLabel = (payload?.label || "").trim().slice(0, 80)
+  const normalizedEvidence = (payload?.evidence || "").trim().slice(0, 260)
 
   const requestPayload = {
     address: normalizedAddress,
@@ -578,6 +629,10 @@ async function handleVoteAddressTag(payload: {
   tag?: AddressTagType
   vote?: "up" | "down"
 }) {
+  if (!walletState.connected || !walletState.address) {
+    throw new Error("Wallet connection required to vote on tags")
+  }
+
   const normalizedAddress = (payload?.address || "").trim().toLowerCase()
   const tag = payload?.tag
   const vote = payload?.vote

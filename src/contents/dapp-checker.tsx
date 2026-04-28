@@ -32,8 +32,13 @@ export const getStyle: PlasmoGetStyle = () => {
       to { transform: translateY(0); opacity: 1; }
     }
 
-    .doman-animate-slide-down {
-      animation: doman-slide-down 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    @keyframes doman-slide-up {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .doman-animate-slide-up {
+      animation: doman-slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .doman-banner-danger {
@@ -149,12 +154,12 @@ function DappChecker() {
   return (
     <div
       className={cn(
-        "fixed top-4 right-4 z-[2147483647]",
+        "fixed bottom-4 right-4 z-[2147483647]",
         "w-[340px] max-w-[calc(100vw-24px)]",
         "flex items-start gap-3",
         "px-4 py-3 font-sans text-[#ededed]",
         "rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur-md",
-        "doman-animate-slide-down transition-all duration-300",
+        "doman-animate-slide-up transition-all duration-300",
         isDanger
           ? "doman-banner-danger border-red-400/40"
           : "doman-banner-warning border-amber-300/40"

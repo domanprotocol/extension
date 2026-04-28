@@ -1,7 +1,7 @@
 {
   "name": "doman-extension",
   "displayName": "DOMAN — Community Security for Base",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Community-powered security layer for Base chain",
   "manifest": {
     "permissions": [
@@ -11,7 +11,7 @@
       "tabs"
     ],
     "host_permissions": [
-      "<all_urls>",
+      "https://domanprotocol.vercel.app/*",
       "http://localhost/*",
       "https://api.gopluslabs.io/*"
     ]
