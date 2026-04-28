@@ -3,3 +3,7 @@ build/
 .plasmo/
 dist/
 *.log
+.env
+.env.local
+
+.claude
