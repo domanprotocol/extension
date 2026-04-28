@@ -9,7 +9,7 @@
 [![Framework](https://img.shields.io/badge/framework-Plasmo-6D28D9.svg)](https://plasmo.com)
 [![License](https://img.shields.io/badge/license-Proprietary-red.svg)](#)
 
-*A browser extension that protects Base chain users from wallet-draining bots, phishing sites, and malicious smart contracts — powered by community intelligence.*
+_A browser extension that protects Base chain users from wallet-draining bots, phishing sites, and malicious smart contracts — powered by community intelligence._
 
 </div>
 
@@ -53,11 +53,11 @@ Base chain wallets are being targeted by **auto-drain bots** — malicious bots 
 
 DOMAN combines **3 layers of security** in one extension:
 
-| Layer | Function | How |
-|-------|----------|-----|
-| **Transaction Protection** | Intercept transactions before approval | Analyze destination address, amount, contract interaction |
-| **Address Tagging** | Community database of suspicious wallets | Tag like GetContact — users can submit and vote |
-| **Contract Scanner** | Analyze smart contracts before interaction | Check owner powers, hidden restrictions, verification status |
+| Layer                      | Function                                   | How                                                          |
+| -------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| **Transaction Protection** | Intercept transactions before approval     | Analyze destination address, amount, contract interaction    |
+| **Address Tagging**        | Community database of suspicious wallets   | Tag like GetContact — users can submit and vote              |
+| **Contract Scanner**       | Analyze smart contracts before interaction | Check owner powers, hidden restrictions, verification status |
 
 ### What Makes It Different?
 
@@ -369,13 +369,14 @@ doman-extension/
 
 Intercepts and analyzes transactions before user approves them in wallet.
 
-| Safety Rating | Color | Condition | Action |
-|---------------|-------|-----------|--------|
-| Safe | Green | Address verified, contract trusted | Proceed |
-| Warning | Yellow | Suspicious indicators, unproven | User confirmation required |
-| Danger | Red | Address flagged scammer, malicious contract | Blocked by default, override allowed |
+| Safety Rating | Color  | Condition                                   | Action                               |
+| ------------- | ------ | ------------------------------------------- | ------------------------------------ |
+| Safe          | Green  | Address verified, contract trusted          | Proceed                              |
+| Warning       | Yellow | Suspicious indicators, unproven             | User confirmation required           |
+| Danger        | Red    | Address flagged scammer, malicious contract | Blocked by default, override allowed |
 
 **Data analyzed:**
+
 - `to` address — check against tag database
 - `value` — check percentage of user balance
 - `data` — decode function call (transfer, approve, swap)
@@ -385,15 +386,16 @@ Intercepts and analyzes transactions before user approves them in wallet.
 
 Community-driven tagging like GetContact for wallet addresses.
 
-| Tag | Label | Color | Description |
-|-----|-------|-------|-------------|
-| `scammer` | SCAM | Red | Wallet proven to be a scam |
-| `suspicious` | WARN | Yellow | Suspicious indicators |
-| `verified` | VER | Green | Verified entity (protocol, exchange) |
-| `bot` | BOT | Purple | Automated wallet |
-| `personal` | TAG | Gray | Personal user label |
+| Tag          | Label | Color  | Description                          |
+| ------------ | ----- | ------ | ------------------------------------ |
+| `scammer`    | SCAM  | Red    | Wallet proven to be a scam           |
+| `suspicious` | WARN  | Yellow | Suspicious indicators                |
+| `verified`   | VER   | Green  | Verified entity (protocol, exchange) |
+| `bot`        | BOT   | Purple | Automated wallet                     |
+| `personal`   | TAG   | Gray   | Personal user label                  |
 
 Features:
+
 - Submit tag + label + evidence (tx link, screenshot)
 - Vote up/down on existing tags
 - Auto-detect addresses on dApp pages + inline badge
@@ -415,6 +417,7 @@ Auto-checks every page the user visits.
 Analyzes smart contracts before user interacts with them.
 
 Check items:
+
 - Contract verified on BaseScan
 - Owner can mint (honeypot indicator)
 - Owner can pause/withdraw
@@ -434,17 +437,17 @@ Check items:
 
 ## Tech Stack
 
-| Component | Technology | Version |
-|-----------|------------|---------|
-| Framework | [Plasmo](https://plasmo.com/) | 0.90.5 |
-| UI Library | React | 18.2.0 |
-| Language | TypeScript | 5.3.3 |
-| Styling | Tailwind CSS | 3.4.19 |
-| Chain | Base (Chain ID: 8453) | - |
-| Ethereum SDK | ethers.js | 6.16.0 |
-| Security API | [GoPlus Labs](https://gopluslabs.io/) | v1 |
-| CSS Utilities | clsx + tailwind-merge | 2.1.1, 3.5.0 |
-| Fonts | Space Grotesk, Geist Mono | - |
+| Component     | Technology                            | Version      |
+| ------------- | ------------------------------------- | ------------ |
+| Framework     | [Plasmo](https://plasmo.com/)         | 0.90.5       |
+| UI Library    | React                                 | 18.2.0       |
+| Language      | TypeScript                            | 5.3.3        |
+| Styling       | Tailwind CSS                          | 3.4.19       |
+| Chain         | Base (Chain ID: 8453)                 | -            |
+| Ethereum SDK  | ethers.js                             | 6.16.0       |
+| Security API  | [GoPlus Labs](https://gopluslabs.io/) | v1           |
+| CSS Utilities | clsx + tailwind-merge                 | 2.1.1, 3.5.0 |
+| Fonts         | Space Grotesk, Geist Mono             | -            |
 
 ---
 
@@ -496,20 +499,20 @@ npm run package
 
 ### Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PLASMO_PUBLIC_DOMAN_API_BASE` | `http://localhost:3000` | Backend API base URL |
-| `PLASMO_PUBLIC_DASHBOARD_URL` | `http://localhost:3000` | Dashboard URL for deep analytics |
+| Variable                       | Default                            | Description                      |
+| ------------------------------ | ---------------------------------- | -------------------------------- |
+| `PLASMO_PUBLIC_DOMAN_API_BASE` | `https://domanprotocol.vercel.app` | Backend API base URL             |
+| `PLASMO_PUBLIC_DASHBOARD_URL`  | `https://domanprotocol.vercel.app` | Dashboard URL for deep analytics |
 
 ### Permissions
 
-| Permission | Purpose |
-|-----------|---------|
-| `storage` | Persist wallet state, user settings, API cache |
-| `activeTab` | Access active tab for wallet operations |
-| `scripting` | Inject MAIN world script for wallet connect |
-| `tabs` | Query tab info for page status check |
-| `<all_urls>` | Content scripts run on all pages |
+| Permission   | Purpose                                        |
+| ------------ | ---------------------------------------------- |
+| `storage`    | Persist wallet state, user settings, API cache |
+| `activeTab`  | Access active tab for wallet operations        |
+| `scripting`  | Inject MAIN world script for wallet connect    |
+| `tabs`       | Query tab info for page status check           |
+| `<all_urls>` | Content scripts run on all pages               |
 
 ---
 
@@ -548,12 +551,12 @@ flowchart LR
 
 ### Branch Naming Convention
 
-| Prefix | Purpose | Example |
-|--------|---------|---------|
-| `feature/` | New feature | `feature/address-voting` |
-| `fix/` | Bug fix | `fix/wallet-reconnect` |
-| `refactor/` | Code refactoring | `refactor/api-client` |
-| `docs/` | Documentation | `docs/api-reference` |
+| Prefix      | Purpose          | Example                  |
+| ----------- | ---------------- | ------------------------ |
+| `feature/`  | New feature      | `feature/address-voting` |
+| `fix/`      | Bug fix          | `fix/wallet-reconnect`   |
+| `refactor/` | Code refactoring | `refactor/api-client`    |
+| `docs/`     | Documentation    | `docs/api-reference`     |
 
 ### Commit Message Convention
 
@@ -579,27 +582,30 @@ docs(readme): update architecture diagrams
 
 Want to contribute to a specific area? Here's where to look:
 
-| What to work on | File to edit | Docs |
-|-----------------|-------------|------|
-| Popup UI | `src/popup.tsx` | [Design Guide](https://doman-docs.vercel.app/extension/EXTENSION_DESIGN_GUIDE) |
-| Settings | `src/options.tsx` | [Options & Settings](https://doman-docs.vercel.app/extension/DOCUMENTATION#73-options--settings-page) |
-| Background logic | `src/background.ts` | [Background Worker](https://doman-docs.vercel.app/extension/DOCUMENTATION#71-background-service-worker) |
-| Content scripts | `src/contents/*.tsx` | [Integration Guide](https://doman-docs.vercel.app/extension/EXTENSION_INTEGRATION) |
-| API client | `src/utils/api.ts` | [API Client](https://doman-docs.vercel.app/extension/DOCUMENTATION#15-api-client) |
-| dApp detection | `src/utils/detect-dapp.ts` | [dApp Detection](https://doman-docs.vercel.app/extension/DOCUMENTATION#82-dapp-detector) |
-| Constants / types | `src/constants/index.ts` | [Constants & Types](https://doman-docs.vercel.app/extension/DOCUMENTATION#9-konstanta--tipe) |
-| Styling | `src/style.css` | [Design System](https://doman-docs.vercel.app/extension/EXTENSION_DESIGN_GUIDE#-css-framework) |
+| What to work on   | File to edit               | Docs                                                                                                    |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Popup UI          | `src/popup.tsx`            | [Design Guide](https://doman-docs.vercel.app/extension/EXTENSION_DESIGN_GUIDE)                          |
+| Settings          | `src/options.tsx`          | [Options & Settings](https://doman-docs.vercel.app/extension/DOCUMENTATION#73-options--settings-page)   |
+| Background logic  | `src/background.ts`        | [Background Worker](https://doman-docs.vercel.app/extension/DOCUMENTATION#71-background-service-worker) |
+| Content scripts   | `src/contents/*.tsx`       | [Integration Guide](https://doman-docs.vercel.app/extension/EXTENSION_INTEGRATION)                      |
+| API client        | `src/utils/api.ts`         | [API Client](https://doman-docs.vercel.app/extension/DOCUMENTATION#15-api-client)                       |
+| dApp detection    | `src/utils/detect-dapp.ts` | [dApp Detection](https://doman-docs.vercel.app/extension/DOCUMENTATION#82-dapp-detector)                |
+| Constants / types | `src/constants/index.ts`   | [Constants & Types](https://doman-docs.vercel.app/extension/DOCUMENTATION#9-konstanta--tipe)            |
+| Styling           | `src/style.css`            | [Design System](https://doman-docs.vercel.app/extension/EXTENSION_DESIGN_GUIDE#-css-framework)          |
 
 ### Testing & Debug
 
 **Background Service Worker:**
+
 1. `chrome://extensions` -> click "Service Worker" link
 2. DevTools opens for the background script
 
 **Popup:**
+
 1. Right-click extension icon -> "Inspect popup"
 
 **Content Scripts:**
+
 1. On target page -> F12 -> Console
 2. Logs: `DOMAN wallet bridge loaded`, `DOMAN: dApp detected on ...`
 
@@ -607,7 +613,7 @@ Want to contribute to a specific area? Here's where to look:
 
 ## Team
 
-**Team Butuh Uwang** — [Base Batches 003](https://base.org) Student Track
+**Doman Protocol** — [Base Batches 003](https://base.org) Student Track
 
 ---
 
