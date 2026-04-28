@@ -1,5 +1,5 @@
 /**
- * WALLO dApp Safety Checker — Content Script
+ * DOMAN dApp Safety Checker — Content Script
  *
  * Only activates on dApp pages. Checks against:
  * 1. Local known-scam blacklist (instant, offline)
@@ -25,37 +25,41 @@ export const getStyle: PlasmoGetStyle = () => {
   style.textContent =
     cssText +
     `
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
 
-    @keyframes wallo-slide-down {
+    @keyframes doman-slide-down {
       from { transform: translateY(-100%); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
 
-    .wallo-animate-slide-down {
-      animation: wallo-slide-down 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    .doman-animate-slide-down {
+      animation: doman-slide-down 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .wallo-banner-danger {
-      background: linear-gradient(to right, #dc2626f2, #b91c1cf2);
-      border-bottom: 2px solid #f8717166;
+    .doman-banner-danger {
+      background: linear-gradient(to right, rgba(239, 68, 68, 0.16), rgba(239, 68, 68, 0.08));
+      border-bottom: 1px solid rgba(239, 68, 68, 0.35);
     }
 
-    .wallo-banner-warning {
-      background: linear-gradient(to right, #f59e0bf2, #d97706f2);
-      border-bottom: 2px solid #fcd34d66;
+    .doman-banner-warning {
+      background: linear-gradient(to right, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.08));
+      border-bottom: 1px solid rgba(234, 179, 8, 0.35);
     }
 
-    .wallo-badge {
-      background: rgba(255, 255, 255, 0.2);
+    .doman-badge {
+      background: #141414;
+      border: 1px solid #222222;
+      color: #beff00;
+      font-family: "Geist Mono", Consolas, monospace;
     }
 
-    .wallo-close-btn {
-      background: rgba(255, 255, 255, 0.2);
+    .doman-close-btn {
+      background: #141414;
+      border: 1px solid #222222;
     }
 
-    .wallo-close-btn:hover {
-      background: rgba(255, 255, 255, 0.35);
+    .doman-close-btn:hover {
+      background: #1a1a1a;
     }
   `
   return style
@@ -66,12 +70,42 @@ function DappChecker() {
   const [reason, setReason] = useState<string>("")
   const [dismissed, setDismissed] = useState(false)
   const [isDApp, setIsDApp] = useState(false)
+  const [showWarnings, setShowWarnings] = useState(true)
+  const [protectionEnabled, setProtectionEnabled] = useState(true)
 
   useEffect(() => {
+    chrome.storage.local.get(["domanShowWarnings", "domanProtectionEnabled"], (result) => {
+      if (typeof result.domanShowWarnings === "boolean") {
+        setShowWarnings(result.domanShowWarnings)
+      }
+      if (typeof result.domanProtectionEnabled === "boolean") {
+        setProtectionEnabled(result.domanProtectionEnabled)
+      }
+    })
+
+    const onStorageChanged = (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      area: string
+    ) => {
+      if (area !== "local") return
+      if (changes.domanShowWarnings) {
+        setShowWarnings(!!changes.domanShowWarnings.newValue)
+      }
+      if (changes.domanProtectionEnabled) {
+        setProtectionEnabled(!!changes.domanProtectionEnabled.newValue)
+      }
+    }
+
+    chrome.storage.onChanged.addListener(onStorageChanged)
+
     const detected = detectDApp()
     setIsDApp(detected)
     if (detected) {
       checkCurrentSite()
+    }
+
+    return () => {
+      chrome.storage.onChanged.removeListener(onStorageChanged)
     }
   }, [])
 
@@ -94,12 +128,14 @@ function DappChecker() {
         setReason(response.reason || "")
       }
     } catch (err) {
-      console.warn("WALLO: Failed to check dApp safety", err)
+      console.warn("DOMAN: Failed to check dApp safety", err)
     }
   }
 
   if (
     !isDApp ||
+    !showWarnings ||
+    !protectionEnabled ||
     !safetyLevel ||
     safetyLevel === "safe" ||
     safetyLevel === "unknown" ||
@@ -113,26 +149,34 @@ function DappChecker() {
   return (
     <div
       className={cn(
-        "fixed top-0 left-0 right-0 z-[2147483647]",
-        "flex items-center justify-center gap-3",
-        "px-5 py-3 font-sans text-sm font-semibold text-white",
-        "shadow-[0_4px_24px_rgba(0,0,0,0.3)]",
-        "wallo-animate-slide-down transition-all duration-300",
-        isDanger ? "wallo-banner-danger" : "wallo-banner-warning"
+        "fixed top-4 right-4 z-[2147483647]",
+        "w-[340px] max-w-[calc(100vw-24px)]",
+        "flex items-start gap-3",
+        "px-4 py-3 font-sans text-[#ededed]",
+        "rounded-xl border shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur-md",
+        "doman-animate-slide-down transition-all duration-300",
+        isDanger
+          ? "doman-banner-danger border-red-400/40"
+          : "doman-banner-warning border-amber-300/40"
       )}>
-      <span className="text-xl flex-shrink-0">
+      <span className="text-xl flex-shrink-0 mt-0.5">
         {isDanger ? "🚨" : "⚠️"}
       </span>
 
-      <span className="wallo-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider flex-shrink-0">
-        🛡️ WALLO
-      </span>
+      <div className="flex-1 leading-snug min-w-0">
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="doman-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider flex-shrink-0">
+            🛡️ DOMAN
+          </span>
+          <span className={`text-[10px] font-bold uppercase tracking-wide ${isDanger ? "text-doman-danger" : "text-doman-warning"}`}>
+            {isDanger ? "Danger" : "Warning"}
+          </span>
+        </div>
 
-      <div className="flex-1 leading-snug">
-        <div className="font-bold text-sm mb-0.5">
+        <div className="font-bold text-sm mb-0.5 text-white">
           {isDanger ? "Phishing / Scam Site Detected!" : "Proceed with Caution"}
         </div>
-        <div className="font-normal text-xs opacity-90">
+        <div className="font-normal text-xs text-[#b1b1b1]">
           {isDanger
             ? reason || "This site has been flagged as a phishing or scam site. Do NOT connect your wallet or sign any transactions."
             : reason || "This site has limited verification. Be careful before connecting your wallet."}
@@ -140,7 +184,7 @@ function DappChecker() {
       </div>
 
       <button
-        className="wallo-close-btn border-none text-white w-7 h-7 rounded-lg cursor-pointer flex items-center justify-center text-base flex-shrink-0 transition-colors duration-200"
+        className="doman-close-btn border-none text-white w-7 h-7 rounded-lg cursor-pointer flex items-center justify-center text-base flex-shrink-0 transition-colors duration-200"
         onClick={() => setDismissed(true)}
         title="Dismiss warning">
         ✕

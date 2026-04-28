@@ -1,5 +1,5 @@
 /**
- * WALLO dApp Detector Utility
+ * DOMAN dApp Detector Utility
  *
  * Detects whether the current page is a dApp (Web3 application)
  * by checking multiple signals: domain, URL path, scripts, DOM elements.

@@ -5,15 +5,10 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "strict": false,
-    "baseUrl": ".",
+    "types": ["chrome", "node"],
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
-    }
+      "@/*": ["./src/*"],
+    },
   },
-  "include": [
-    ".plasmo/index.d.ts",
-    "src"
-  ]
+  "include": [".plasmo/index.d.ts", "src"],
 }

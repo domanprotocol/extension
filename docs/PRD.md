@@ -1,4 +1,4 @@
-# WALLO — Product Requirements Document (PRD)
+# DOMAN — Product Requirements Document (PRD)
 ## Browser Extension: Community-Powered Security Layer for Base
 
 **Version:** 0.1 | **Last Updated:** 13 April 2026  
@@ -13,7 +13,7 @@
 User wallet di Base chain kena auto-drain oleh bot — ada malicious bot yang auto-approve transaksi. Setiap ada uang masuk >$1 langsung transfer ke wallet attacker. Tidak ada security layer yang memperingatkan user sebelum transaksi berbahaya dieksekusi.
 
 ### 1.2 Solution
-WALLO — browser extension yang memberikan **community-powered security layer** untuk ekosistem Base. Kombinasi 3 fitur utama: transaction protection, address tagging, dan contract scanner.
+DOMAN — browser extension yang memberikan **community-powered security layer** untuk ekosistem Base. Kombinasi 3 fitur utama: transaction protection, address tagging, dan contract scanner.
 
 ### 1.3 Target Users
 - User Base chain (DeFi user, trader, airdrop hunter)
@@ -30,7 +30,7 @@ WALLO — browser extension yang memberikan **community-powered security layer**
 
 **Flow:**
 1. User initiate transaksi di dApp (swap, transfer, approve)
-2. WALLO intercept `eth_sendTransaction` request
+2. DOMAN intercept `eth_sendTransaction` request
 3. Analisis transaksi:
    - Cek destination address di database tag (scammer/flagged)
    - Cek amount yang suspicious (transfer seluruh balance)
@@ -55,7 +55,7 @@ WALLO — browser extension yang memberikan **community-powered security layer**
 
 ### 2.2 🏷️ Address Tagging *(Priority: HIGH)*
 
-**Deskripsi:** Komunitas bisa tag wallet address seperti GetContact. Tag yang tersimpan di database dan visible ke semua user WALLO.
+**Deskripsi:** Komunitas bisa tag wallet address seperti GetContact. Tag yang tersimpan di database dan visible ke semua user DOMAN.
 
 **Jenis Tag:**
 - 🏴 **Scammer** — wallet yang terbukti melakukan scam
@@ -65,10 +65,10 @@ WALLO — browser extension yang memberikan **community-powered security layer**
 - 👤 **Personal** — label personal user (hanya visible sendiri)
 
 **Flow:**
-1. User copy/paste address atau WALLO auto-detect address di halaman
+1. User copy/paste address atau DOMAN auto-detect address di halaman
 2. User submit tag + evidence (link tx, screenshot)
 3. Tag masuk database Supabase
-4. Tag tampil di popup WALLO saat address dilihat
+4. Tag tampil di popup DOMAN saat address dilihat
 5. Content script highlight tagged address di halaman dApp
 
 **UI di Popup:**
@@ -97,7 +97,7 @@ WALLO — browser extension yang memberikan **community-powered security layer**
 
 **Flow:**
 1. User akan interact dengan contract (approve/swap)
-2. WALLO detect contract address dari transaksi
+2. DOMAN detect contract address dari transaksi
 3. Auto-scan contract
 4. Tampilkan result scan di overlay popup
 5. User decide: proceed atau cancel
@@ -151,7 +151,7 @@ src/
 ```
 [User di dApp] 
     → initiate transaction
-    → WALLO background intercept
+    → DOMAN background intercept
     → query Supabase (tag database)
     → analyze transaction
     → show warning overlay
@@ -236,29 +236,29 @@ CREATE TABLE transaction_alerts (
 ### 4.1 First Time User
 1. Install extension → onboarding screen (brief intro)
 2. Connect wallet (MetaMask/Coinbase)
-3. WALLO auto-switch to Base network
+3. DOMAN auto-switch to Base network
 4. Protection aktif secara default
 5. Done ✅
 
 ### 4.2 Normal Transaction (Safe)
 1. User swap token di Uniswap
-2. WALLO intercept → cek destination (Uniswap Router = verified ✅)
+2. DOMAN intercept → cek destination (Uniswap Router = verified ✅)
 3. Show 🟢 "Safe to proceed" briefly
 4. MetaMask popup muncul → user confirm
 5. Transaction execute
 
 ### 4.3 Blocked Transaction (Danger)
 1. User approve token ke unknown contract
-2. WALLO intercept → cek contract (unverified, owner can mint ⚠️)
+2. DOMAN intercept → cek contract (unverified, owner can mint ⚠️)
 3. Show 🔴 "Danger: This contract has suspicious permissions"
-4. User klik "Cancel" → WALLO block transaction
+4. User klik "Cancel" → DOMAN block transaction
 5. User dikasih option "Allow Anyway" jika yakin
 
 ### 4.4 Tagging Address
 1. User lihat address di popup atau di dApp
-2. Klik address → WALLO show tag info
+2. Klik address → DOMAN show tag info
 3. User submit tag baru: type + evidence
-4. Tag muncul ke semua user WALLO
+4. Tag muncul ke semua user DOMAN
 
 ---
 

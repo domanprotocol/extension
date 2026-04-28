@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -8,22 +8,33 @@
   * {
     @apply m-0 p-0 box-border;
   }
+
+  body {
+    @apply bg-doman-bg text-white;
+    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  }
 }
 
 @layer utilities {
-  .wallo-gradient {
-    @apply bg-gradient-to-br from-[#0052ff] to-[#0040cc];
+  .doman-header-gradient {
+    background: linear-gradient(135deg, #0f172a 0%, #111827 55%, #0b1220 100%);
   }
-  .wallo-glow-blue {
-    box-shadow: 0 2px 12px rgba(0, 82, 255, 0.3);
+
+  .doman-gradient {
+    @apply bg-gradient-to-br from-doman-primary to-doman-primary-dark;
   }
-  .wallo-glow-blue-hover {
-    box-shadow: 0 4px 20px rgba(0, 82, 255, 0.4);
+
+  .doman-glow-blue {
+    box-shadow: 0 2px 14px rgba(59, 130, 246, 0.24);
+  }
+
+  .doman-glow-blue-hover {
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.32);
   }
 }
 
 @layer components {
-  .wallo-spinner {
+  .doman-spinner {
     @apply w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin;
   }
 }

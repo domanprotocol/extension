@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(git -C \"e:/Project/wallo-extension\" status --short src/assets/)"
+    ]
+  }
+}

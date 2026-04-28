@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --wallo-primary: #0052ff;
-  --wallo-danger: #ff3b30;
-  --wallo-success: #34c759;
-  --wallo-warning: #ff9500;
+  --doman-primary: #3b82f6;
+  --doman-primary-dark: #2563eb;
+  --doman-danger: #f87171;
+  --doman-success: #4ade80;
+  --doman-warning: #facc15;
+  --doman-background: #000000;
+  --doman-card: #0d0d0d;
+  --doman-surface: #0a0a0a;
+  --doman-border: #1f1f1f;
+  --doman-muted: #9ca3af;
+  --doman-secondary: #c5c7cc;
 }
