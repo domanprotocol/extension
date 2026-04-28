@@ -1,6 +1,6 @@
 <div align="center">
 
-# DOMAN
+<img src="src/assets/logo.png" alt="DOMAN" width="120" />
 
 **Community-Powered Security Layer for Base Chain**
 
